@@ -1,7 +1,7 @@
 plugins {
-	kotlin("jvm") version "2.4.21"
-	kotlin("plugin.spring") version "2.4.21"
-    kotlin("plugin.jpa") version "2.4.21"
+	kotlin("jvm") version "2.5.0"
+	kotlin("plugin.spring") version "2.5.0"
+    kotlin("plugin.jpa") version "2.5.0"
 	id("org.springframework.boot") version "4.2.0"
 	id("io.spring.dependency-management") version "1.1.7"
     id("com.google.protobuf") version "0.10.1"
@@ -72,13 +72,13 @@ dependencies {
         exclude(module = "lz4-java")
     }
     // Original package is archived. Community maintained fork.
-    implementation("at.yawk.lz4:lz4-java:1.14.1")
+    implementation("at.yawk.lz4:lz4-java:1.15.0")
 
     implementation("io.hypersistence:hypersistence-utils-hibernate-73:3.16.0")
     implementation("tools.jackson.module:jackson-module-kotlin")
 	implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("redis.clients:jedis")
-	implementation(platform("software.amazon.awssdk:bom:2.59.7"))
+	implementation(platform("software.amazon.awssdk:bom:2.59.16"))
 	implementation("software.amazon.awssdk:s3")
 	implementation("software.amazon.awssdk:apache5-client")
 	implementation("org.apache.tika:tika-core:4.2.0")
@@ -95,7 +95,7 @@ dependencies {
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
 
-	implementation("org.postgresql:postgresql:42.7.14")
+	implementation("org.postgresql:postgresql:42.7.15")
 
 	testImplementation("org.springframework.boot:spring-boot-starter-test") {
 		exclude(module = "mockito-core")
@@ -104,7 +104,7 @@ dependencies {
 	testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.springframework.boot:spring-boot-starter-grpc-server-test")
     testImplementation("org.springframework.security:spring-security-test")
-	testImplementation("io.mockk:mockk:1.14.12")
+	testImplementation("io.mockk:mockk:1.14.13")
 	testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 

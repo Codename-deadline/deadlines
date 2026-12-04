@@ -82,7 +82,7 @@ class AttachmentsService (
             )
             return AttachmentCreatedResponse(attachment.id)
         } catch (e: Exception) {
-            runCatching {
+            val _ = runCatching {
                 deleteObject(objectKey)
             }
             logger.error("Attachment upload failed: $e")

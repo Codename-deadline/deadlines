@@ -14,10 +14,10 @@ import xyz.om3lette.deadlines_api.data.integration.common.dto.IssuerContext
 import xyz.om3lette.deadlines_api.data.integration.common.enums.IntegrationResultKey
 import xyz.om3lette.deadlines_api.data.integration.common.response.IntegrationResult
 import xyz.om3lette.deadlines_api.data.integration.messengerAccount.repo.UserMessengerAccountRepository
-import xyz.om3lette.deadlines_api.data.permissions.dto.DeadlineScope
+import xyz.om3lette.deadlines_api.data.permissions.dto.EventScope
 import xyz.om3lette.deadlines_api.data.permissions.dto.OrganizationScope
 import xyz.om3lette.deadlines_api.data.permissions.dto.ThreadScope
-import xyz.om3lette.deadlines_api.data.scopes.deadline.repo.DeadlineRepository
+import xyz.om3lette.deadlines_api.data.scopes.event.repo.EventRepository
 import xyz.om3lette.deadlines_api.data.scopes.organization.repo.OrganizationRepository
 import xyz.om3lette.deadlines_api.data.scopes.thread.repo.ThreadRepository
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeType
@@ -35,7 +35,7 @@ class IntegrationSubscriptionService(
     private val organizationRepository: OrganizationRepository,
     private val chatRepository: ChatRepository,
     private val chatSubscriptionRepository: ChatSubscriptionRepository,
-    private val deadlineRepository: DeadlineRepository,
+    private val eventRepository: EventRepository,
     private val threadRepository: ThreadRepository,
     private val languageResolver: IntegrationLanguageResolver,
 ) {
@@ -107,7 +107,7 @@ class IntegrationSubscriptionService(
     }
 
     @Transactional
-    fun subscribeToDeadline(
+    fun subscribeToEvent(
         issuerMessengerAccountId: Long,
         targetId: Long,
         messengerChatId: Long,
@@ -118,17 +118,17 @@ class IntegrationSubscriptionService(
         messengerChatId,
         messenger,
         issuerHasMessengerChatAdminRights,
-        ScopeType.DEADLINE,
+        ScopeType.EVENT,
     ) { issuer ->
-        val deadline = deadlineRepository.findById(targetId).orElseThrow {
-            grpcException(Status.NOT_FOUND, IntegrationResultKey.DEADLINE_NOT_FOUND, issuer.language)
+        val event = eventRepository.findById(targetId).orElseThrow {
+            grpcException(Status.NOT_FOUND, IntegrationResultKey.EVENT_NOT_FOUND, issuer.language)
         }
         requirePermissionGrpc(
-            permissionService.hasAccess(issuer, DeadlineScope(deadline)),
-            IntegrationResultKey.DEADLINE_ACCESS_DENIED.value(),
+            permissionService.hasAccess(issuer, EventScope(event)),
+            IntegrationResultKey.EVENT_ACCESS_DENIED.value(),
             { issuer.language }
         )
-        deadline.id
+        event.id
     }
 
     private fun subscribeTo(
@@ -196,7 +196,7 @@ class IntegrationSubscriptionService(
     )
 
     @Transactional
-    fun unsubscribeFromDeadline(
+    fun unsubscribeFromEvent(
         issuerMessengerAccountId: Long,
         targetId: Long,
         messengerChatId: Long,
@@ -208,7 +208,7 @@ class IntegrationSubscriptionService(
         messengerChatId,
         messenger,
         issuerHasMessengerChatAdminRights,
-        ScopeType.DEADLINE
+        ScopeType.EVENT
     )
 
     private fun unsubscribeFrom(
@@ -269,18 +269,18 @@ class IntegrationSubscriptionService(
                 )
                 deleted += deleteSubscriptionsByScopeIds(
                     chat,
-                    ScopeType.DEADLINE,
-                    deadlineRepository.findAllIdsByOrganizationId(scopeId)
+                    ScopeType.EVENT,
+                    eventRepository.findAllIdsByOrganizationId(scopeId)
                 )
             }
             ScopeType.THREAD -> {
                 deleted += deleteSubscriptionsByScopeIds(
                     chat,
-                    ScopeType.DEADLINE,
-                    deadlineRepository.findAllIdsByThreadId(scopeId)
+                    ScopeType.EVENT,
+                    eventRepository.findAllIdsByThreadId(scopeId)
                 )
             }
-            ScopeType.DEADLINE -> Unit
+            ScopeType.EVENT -> Unit
         }
 
         return deleted

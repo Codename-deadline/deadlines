@@ -1,12 +1,12 @@
 {
   "components" : {
     "schemas" : {
-      "AddDeadlineAssigneeRequest" : {
+      "AddEventAssigneeRequest" : {
         "properties" : {
           "role" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -32,7 +32,7 @@
           "role" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -247,7 +247,7 @@
           "newRole" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -286,7 +286,7 @@
         ],
         "type" : "object"
       },
-      "CreateDeadlineRequest" : {
+      "CreateEventRequest" : {
         "properties" : {
           "description" : {
             "maxLength" : 4096,
@@ -307,6 +307,14 @@
             "maxItems" : 10,
             "minItems" : 0,
             "type" : "array"
+          },
+          "kind" : {
+            "default" : "DEADLINE",
+            "enum" : [
+              "DEADLINE",
+              "ALERT"
+            ],
+            "type" : "string"
           },
           "title" : {
             "maxLength" : 128,
@@ -416,20 +424,20 @@
         ],
         "type" : "object"
       },
-      "DeadlineCreatedResponse" : {
+      "EventCreatedResponse" : {
         "properties" : {
           "assignees" : {
             "format" : "int32",
             "type" : "integer"
           },
-          "deadlineId" : {
+          "eventId" : {
             "format" : "int64",
             "type" : "integer"
           },
           "globalRole" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -441,12 +449,12 @@
         },
         "required" : [
           "assignees",
-          "deadlineId",
+          "eventId",
           "globalRole"
         ],
         "type" : "object"
       },
-      "DeadlinePermissions" : {
+      "EventPermissions" : {
         "properties" : {
           "delete" : {
             "type" : "boolean"
@@ -469,7 +477,7 @@
         ],
         "type" : "object"
       },
-      "DeadlineResponseWithRole" : {
+      "EventResponseWithRole" : {
         "properties" : {
           "createdAt" : {
             "format" : "date-time",
@@ -488,7 +496,7 @@
           "globalRole" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -507,13 +515,20 @@
           "isCompleted" : {
             "type" : "boolean"
           },
+          "kind" : {
+            "enum" : [
+              "DEADLINE",
+              "ALERT"
+            ],
+            "type" : "string"
+          },
           "permissions" : {
-            "$ref" : "#/components/schemas/DeadlinePermissions"
+            "$ref" : "#/components/schemas/EventPermissions"
           },
           "role" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -526,7 +541,7 @@
             ]
           },
           "stats" : {
-            "$ref" : "#/components/schemas/DeadlineStatsResponse"
+            "$ref" : "#/components/schemas/EventStatsResponse"
           },
           "threadId" : {
             "format" : "int64",
@@ -543,6 +558,7 @@
           "globalRole",
           "id",
           "isCompleted",
+          "kind",
           "permissions",
           "role",
           "stats",
@@ -551,7 +567,7 @@
         ],
         "type" : "object"
       },
-      "DeadlineStatsResponse" : {
+      "EventStatsResponse" : {
         "properties" : {
           "assignees" : {
             "format" : "int64",
@@ -688,7 +704,7 @@
           "role" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -1050,7 +1066,7 @@
           "role" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -1116,11 +1132,11 @@
         "type" : "object"
       },
       "OtpSignInResponse" : { },
-      "PaginationResponseDeadlineResponseWithRole" : {
+      "PaginationResponseEventResponseWithRole" : {
         "properties" : {
           "data" : {
             "items" : {
-              "$ref" : "#/components/schemas/DeadlineResponseWithRole"
+              "$ref" : "#/components/schemas/EventResponseWithRole"
             },
             "type" : "array"
           },
@@ -1234,7 +1250,7 @@
           "requestId"
         ]
       },
-      "PatchDeadlineRequest" : {
+      "PatchEventRequest" : {
         "properties" : {
           "description" : {
             "maxLength" : 4096,
@@ -1476,7 +1492,7 @@
           "globalRole" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -1499,7 +1515,7 @@
       },
       "ThreadPermissions" : {
         "properties" : {
-          "createDeadlines" : {
+          "createEvents" : {
             "type" : "boolean"
           },
           "delete" : {
@@ -1513,7 +1529,7 @@
           }
         },
         "required" : [
-          "createDeadlines",
+          "createEvents",
           "delete",
           "manageAssignees",
           "update"
@@ -1576,7 +1592,7 @@
           "globalRole" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -1602,7 +1618,7 @@
           "role" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -1640,19 +1656,19 @@
             "format" : "int64",
             "type" : "integer"
           },
-          "completedDeadlines" : {
+          "completedEvents" : {
             "format" : "int64",
             "type" : "integer"
           },
-          "deadlines" : {
+          "events" : {
             "format" : "int64",
             "type" : "integer"
           }
         },
         "required" : [
           "assignees",
-          "completedDeadlines",
-          "deadlines"
+          "completedEvents",
+          "events"
         ],
         "type" : "object"
       },
@@ -1776,7 +1792,7 @@
           "role" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -1801,7 +1817,7 @@
           "role" : {
             "enum" : [
               "ORG_MEMBER",
-              "DDL_ASSIGNEE",
+              "EVT_ASSIGNEE",
               "THR_ASSIGNEE",
               "THR_ADMIN",
               "THR_OWNER",
@@ -1857,9 +1873,9 @@
               "organization.personal-conversion.invalid-members",
               "organization.personal-conversion.pending-invitations",
               "thread.not-found",
-              "deadline.not-found",
-              "deadline.invalid-timestamp",
-              "deadline.assignee-limit-exceeded",
+              "event.not-found",
+              "event.invalid-timestamp",
+              "event.assignee-limit-exceeded",
               "integration.account-not-available",
               "integration.account-not-linked",
               "integration.last-account-unlink-forbidden",
@@ -2510,9 +2526,9 @@
         ]
       }
     },
-    "/api/deadlines/me" : {
+    "/api/events/me" : {
       "get" : {
-        "operationId" : "getUserDeadlines",
+        "operationId" : "getUserEvents",
         "parameters" : [
           {
             "in" : "query",
@@ -2530,7 +2546,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PaginationResponseDeadlineResponseWithRole"
+                  "$ref" : "#/components/schemas/PaginationResponseEventResponseWithRole"
                 }
               }
             },
@@ -2552,19 +2568,19 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Get deadlines which are assigned to you",
+        "summary" : "Get events which are assigned to you",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       }
     },
-    "/api/deadlines/{deadlineId}" : {
+    "/api/events/{eventId}" : {
       "delete" : {
-        "operationId" : "deleteDeadline",
+        "operationId" : "deleteEvent",
         "parameters" : [
           {
             "in" : "path",
-            "name" : "deadlineId",
+            "name" : "eventId",
             "required" : true,
             "schema" : {
               "exclusiveMinimum" : 0,
@@ -2593,17 +2609,17 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Delete deadline",
+        "summary" : "Delete event",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       },
       "get" : {
-        "operationId" : "getDeadline",
+        "operationId" : "getEvent",
         "parameters" : [
           {
             "in" : "path",
-            "name" : "deadlineId",
+            "name" : "eventId",
             "required" : true,
             "schema" : {
               "exclusiveMinimum" : 0,
@@ -2617,7 +2633,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/DeadlineResponseWithRole"
+                  "$ref" : "#/components/schemas/EventResponseWithRole"
                 }
               }
             },
@@ -2639,17 +2655,17 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Get deadline data",
+        "summary" : "Get event data",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       },
       "patch" : {
-        "operationId" : "patchDeadline",
+        "operationId" : "patchEvent",
         "parameters" : [
           {
             "in" : "path",
-            "name" : "deadlineId",
+            "name" : "eventId",
             "required" : true,
             "schema" : {
               "exclusiveMinimum" : 0,
@@ -2662,7 +2678,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/PatchDeadlineRequest"
+                "$ref" : "#/components/schemas/PatchEventRequest"
               }
             }
           },
@@ -2688,20 +2704,20 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Update deadline data",
+        "summary" : "Update event data",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       }
     },
-    "/api/deadlines/{deadlineId}/assignees" : {
+    "/api/events/{eventId}/assignees" : {
       "get" : {
-        "description" : "Returns a page of explicit deadline assignees. Higher role users in the organization or thread are not included.",
-        "operationId" : "getDeadlineAssignees",
+        "description" : "Returns a page of explicit event assignees. Higher role users in the organization or thread are not included.",
+        "operationId" : "getEventAssignees",
         "parameters" : [
           {
             "in" : "path",
-            "name" : "deadlineId",
+            "name" : "eventId",
             "required" : true,
             "schema" : {
               "exclusiveMinimum" : 0,
@@ -2758,17 +2774,17 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Get deadline assignees",
+        "summary" : "Get event assignees",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       },
       "post" : {
-        "operationId" : "addDeadlineAssignee",
+        "operationId" : "addEventAssignee",
         "parameters" : [
           {
             "in" : "path",
-            "name" : "deadlineId",
+            "name" : "eventId",
             "required" : true,
             "schema" : {
               "exclusiveMinimum" : 0,
@@ -2781,7 +2797,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/AddDeadlineAssigneeRequest"
+                "$ref" : "#/components/schemas/AddEventAssigneeRequest"
               }
             }
           },
@@ -2807,19 +2823,19 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Add deadline assignees",
+        "summary" : "Add event assignees",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       }
     },
-    "/api/deadlines/{deadlineId}/assignees/{assigneeUsername}" : {
+    "/api/events/{eventId}/assignees/{assigneeUsername}" : {
       "delete" : {
-        "operationId" : "removeDeadlineAssignee",
+        "operationId" : "removeEventAssignee",
         "parameters" : [
           {
             "in" : "path",
-            "name" : "deadlineId",
+            "name" : "eventId",
             "required" : true,
             "schema" : {
               "exclusiveMinimum" : 0,
@@ -2858,17 +2874,17 @@
         ],
         "summary" : "Remove an assignee",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       }
     },
-    "/api/deadlines/{deadlineId}/attachments" : {
+    "/api/events/{eventId}/attachments" : {
       "get" : {
-        "operationId" : "getDeadlineAttachmentsMetadata",
+        "operationId" : "getEventAttachmentsMetadata",
         "parameters" : [
           {
             "in" : "path",
-            "name" : "deadlineId",
+            "name" : "eventId",
             "required" : true,
             "schema" : {
               "exclusiveMinimum" : 0,
@@ -2907,9 +2923,9 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Get metadata of all deadline attachments",
+        "summary" : "Get metadata of all event attachments",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       },
       "post" : {
@@ -2917,7 +2933,7 @@
         "parameters" : [
           {
             "in" : "path",
-            "name" : "deadlineId",
+            "name" : "eventId",
             "required" : true,
             "schema" : {
               "exclusiveMinimum" : 0,
@@ -2981,9 +2997,9 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Create a deadline attachment",
+        "summary" : "Create a event attachment",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       }
     },
@@ -4071,13 +4087,13 @@
         ]
       }
     },
-    "/api/roles/deadline/{deadlineId}" : {
+    "/api/roles/event/{eventId}" : {
       "post" : {
-        "operationId" : "changeDeadlineRole",
+        "operationId" : "changeEventRole",
         "parameters" : [
           {
             "in" : "path",
-            "name" : "deadlineId",
+            "name" : "eventId",
             "required" : true,
             "schema" : {
               "exclusiveMinimum" : 0,
@@ -4116,7 +4132,7 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Assign a deadline role to user",
+        "summary" : "Assign a event role to user",
         "tags" : [
           "Roles"
         ]
@@ -4659,9 +4675,9 @@
         ]
       }
     },
-    "/api/threads/{threadId}/deadlines" : {
+    "/api/threads/{threadId}/events" : {
       "get" : {
-        "operationId" : "getDeadlines",
+        "operationId" : "getEvents",
         "parameters" : [
           {
             "in" : "path",
@@ -4689,7 +4705,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/PaginationResponseDeadlineResponseWithRole"
+                  "$ref" : "#/components/schemas/PaginationResponseEventResponseWithRole"
                 }
               }
             },
@@ -4711,13 +4727,13 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Get all deadlines threads",
+        "summary" : "Get all events in a thread",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       },
       "post" : {
-        "operationId" : "createDeadline",
+        "operationId" : "createEvent",
         "parameters" : [
           {
             "in" : "path",
@@ -4734,7 +4750,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/CreateDeadlineRequest"
+                "$ref" : "#/components/schemas/CreateEventRequest"
               }
             }
           },
@@ -4745,7 +4761,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/DeadlineCreatedResponse"
+                  "$ref" : "#/components/schemas/EventCreatedResponse"
                 }
               }
             },
@@ -4767,9 +4783,9 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Create new deadline",
+        "summary" : "Create new event",
         "tags" : [
-          "Deadlines"
+          "Events"
         ]
       }
     },
@@ -4971,7 +4987,7 @@
   ],
   "tags" : [
     {
-      "description" : "Role management in organization / thread / deadline",
+      "description" : "Role management in organization / thread / event",
       "name" : "Roles"
     },
     {

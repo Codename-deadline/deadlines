@@ -4,6 +4,7 @@ import org.apache.kafka.clients.producer.ProducerConfig
 import org.apache.kafka.common.header.internals.RecordHeaders
 import org.junit.jupiter.api.Test
 import org.springframework.kafka.core.DefaultKafkaProducerFactory
+import org.springframework.kafka.core.KafkaTemplate
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer
 import tools.jackson.databind.json.JsonMapper
 import xyz.om3lette.deadlines_api.configs.properties.KafkaProperties
@@ -24,7 +25,8 @@ class KafkaProducerConfigTest {
         val config = KafkaProducerConfig(KafkaProperties(producer = KafkaProperties.Producer(bufferMemory)))
         val factory = config.eventProducerFactory() as DefaultKafkaProducerFactory<String, Any>
 
-        assertSame<Any>(factory, config.notificationKafkaTemplate(factory).producerFactory)
+        val notificationTemplate: KafkaTemplate<String, NotificationEvent> = config.notificationKafkaTemplate(factory)
+        assertSame<Any>(factory, notificationTemplate.producerFactory)
         assertSame<Any>(factory, config.accountLinkageKafkaTemplate(factory).producerFactory)
         assertSame<Any>(factory, config.otpKafkaTemplate(factory).producerFactory)
         assertEquals(bufferMemory, factory.configurationProperties[ProducerConfig.BUFFER_MEMORY_CONFIG])
@@ -40,8 +42,8 @@ class KafkaProducerConfigTest {
         val events = listOf(
             OtpEvent("123456", 42, Language.EN),
             UserMessengerAccountLinkageEvent("request", 42),
-            DeadlineNotificationEvent(42, "UTC", Language.EN,
-                RawDeadline(1, Instant.EPOCH, "Deadline"), TimeRemaining.entries.first(),
+            EventReminderNotification(42, "UTC", Language.EN,
+                RawEvent(1, Instant.EPOCH, "Event"), TimeRemaining.entries.first(),
                 RawOrganization(2, "Organization"), RawThread(3, "Thread"))
         )
 

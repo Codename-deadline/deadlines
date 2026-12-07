@@ -5,12 +5,12 @@ import org.springframework.stereotype.Service
 import xyz.om3lette.deadlines_api.configs.properties.UsersProperties
 import xyz.om3lette.deadlines_api.data.attachments.model.Attachment
 import xyz.om3lette.deadlines_api.data.attachments.reponse.AttachmentPermissions
-import xyz.om3lette.deadlines_api.data.permissions.dto.DeadlineScope
+import xyz.om3lette.deadlines_api.data.permissions.dto.EventScope
 import xyz.om3lette.deadlines_api.data.permissions.dto.OrganizationScope
 import xyz.om3lette.deadlines_api.data.permissions.dto.PermissionScope
 import xyz.om3lette.deadlines_api.data.permissions.dto.ThreadScope
-import xyz.om3lette.deadlines_api.data.scopes.deadline.dto.DeadlinePermissions
-import xyz.om3lette.deadlines_api.data.scopes.deadline.model.Deadline
+import xyz.om3lette.deadlines_api.data.scopes.event.dto.EventPermissions
+import xyz.om3lette.deadlines_api.data.scopes.event.model.Event
 import xyz.om3lette.deadlines_api.data.scopes.organization.dto.OrganizationPermissions
 import xyz.om3lette.deadlines_api.data.scopes.organization.enums.OrganizationType
 import xyz.om3lette.deadlines_api.data.scopes.organization.model.Organization
@@ -50,11 +50,11 @@ class PermissionService(
             }
         }
 
-    private fun roleForDeadlineLazy(user: User, deadline: Deadline): () -> ScopeRole? =
+    private fun roleForEventLazy(user: User, event: Event): () -> ScopeRole? =
         {
-            permissionContext.getOrLoadBatch(DeadlineScope(deadline)) {
+            permissionContext.getOrLoadBatch(EventScope(event)) {
                 userScopeRepository.findUserRolesInScope(
-                    userId = user.id, orgId = deadline.thread.organization.id, deadline.thread.id, deadline.id
+                    userId = user.id, orgId = event.thread.organization.id, event.thread.id, event.id
                 )
             }
         }
@@ -63,7 +63,7 @@ class PermissionService(
         when (permissionScope) {
             is OrganizationScope -> roleForOrganizationLazy(issuer, permissionScope.orgId)
             is ThreadScope -> roleForThreadLazy(issuer, permissionScope.thread)
-            is DeadlineScope -> roleForDeadlineLazy(issuer, permissionScope.deadline)
+            is EventScope -> roleForEventLazy(issuer, permissionScope.event)
         }
 
     /*
@@ -99,12 +99,12 @@ class PermissionService(
         user: User,
         orgIds: List<Long> = emptyList(),
         thrIds: List<Long> = emptyList(),
-        ddlIds: List<Long> = emptyList()
+        evtIds: List<Long> = emptyList()
     ) {
-        if (orgIds.isEmpty() && thrIds.isEmpty() && ddlIds.isEmpty()) return
+        if (orgIds.isEmpty() && thrIds.isEmpty() && evtIds.isEmpty()) return
         permissionContext.putAll(
             userScopeRepository.findUserRolesInScopes(
-                user.id, orgIds, thrIds, ddlIds
+                user.id, orgIds, thrIds, evtIds
             )
         )
     }
@@ -136,35 +136,35 @@ class PermissionService(
 
     fun buildThreadPermissions(issuer: User?, thread: Thread) =
         if (issuer == null) {
-            ThreadPermissions(update = false, delete = false, manageAssignees = false, createDeadlines = false)
+            ThreadPermissions(update = false, delete = false, manageAssignees = false, createEvents = false)
         } else {
             ThreadPermissions(
                 update = canUpdateThread(issuer, thread),
                 delete = canDeleteThread(issuer, thread),
                 manageAssignees = canManageThreadAssignees(issuer, thread),
-                createDeadlines = canCreateDeadline(issuer, thread)
+                createEvents = canCreateEvent(issuer, thread)
             )
         }
 
-    fun buildDeadlinePermissions(issuer: User?, deadline: Deadline) =
+    fun buildEventPermissions(issuer: User?, event: Event) =
         if (issuer == null) {
-            DeadlinePermissions(update = false, delete = false, manageAssignees = false, manageAttachments = false)
+            EventPermissions(update = false, delete = false, manageAssignees = false, manageAttachments = false)
         } else {
-            DeadlinePermissions(
-                update = canUpdateDeadline(issuer, deadline),
-                delete = canDeleteDeadline(issuer, deadline),
-                manageAssignees = canManageDeadlineAssignees(issuer, deadline),
-                manageAttachments = canManageDeadlineAttachments(issuer, deadline)
+            EventPermissions(
+                update = canUpdateEvent(issuer, event),
+                delete = canDeleteEvent(issuer, event),
+                manageAssignees = canManageEventAssignees(issuer, event),
+                manageAttachments = canManageEventAttachments(issuer, event)
             )
         }
 
-    fun buildDeadlineAttachmentPermissions(issuer: User?, ddlAttachment: Attachment) =
+    fun buildEventAttachmentPermissions(issuer: User?, evtAttachment: Attachment) =
         if (issuer == null) {
             AttachmentPermissions(update = false, delete = false)
         } else {
             AttachmentPermissions(
-                update = canUpdateDeadlineAttachment(issuer, ddlAttachment),
-                delete = canDeleteDeadlineAttachment(issuer, ddlAttachment),
+                update = canUpdateEventAttachment(issuer, evtAttachment),
+                delete = canDeleteEventAttachment(issuer, evtAttachment),
             )
         }
 
@@ -200,49 +200,49 @@ class PermissionService(
         }
 
     /*
-        Deadline permissions:
+        Event permissions:
      */
-    private fun hasDeadlineAccess(issuer: User?, deadline: Deadline): Boolean {
-        if (deadline.thread.organization.type == OrganizationType.PUBLIC) return true
+    private fun hasEventAccess(issuer: User?, event: Event): Boolean {
+        if (event.thread.organization.type == OrganizationType.PUBLIC) return true
         if (issuer == null) return false
-        return issuer.isAdminOrHasRoleAnd(roleForDeadlineLazy(issuer, deadline)) { role ->
-            role.isEqualOrHigherThan(ScopeRole.DDL_ASSIGNEE)
+        return issuer.isAdminOrHasRoleAnd(roleForEventLazy(issuer, event)) { role ->
+            role.isEqualOrHigherThan(ScopeRole.EVT_ASSIGNEE)
         }
     }
 
-    fun canCreateDeadline(issuer: User, thread: Thread): Boolean =
+    fun canCreateEvent(issuer: User, thread: Thread): Boolean =
         issuer.isAdminOrHasRoleAnd(roleForThreadLazy(issuer, thread)) { role ->
             role.isEqualOrHigherThan(ScopeRole.THR_ADMIN)
         }
 
-    private fun canDeleteDeadline(issuer: User, deadline: Deadline): Boolean =
-        issuer.isAdminOrHasRoleAnd(roleForDeadlineLazy(issuer, deadline)) { role ->
+    private fun canDeleteEvent(issuer: User, event: Event): Boolean =
+        issuer.isAdminOrHasRoleAnd(roleForEventLazy(issuer, event)) { role ->
             role.isEqualOrHigherThan(ScopeRole.THR_ADMIN)
         }
 
-    private fun canUpdateDeadline(issuer: User, deadline: Deadline): Boolean =
-        issuer.isAdminOrHasRoleAnd(roleForDeadlineLazy(issuer, deadline)) { role ->
+    private fun canUpdateEvent(issuer: User, event: Event): Boolean =
+        issuer.isAdminOrHasRoleAnd(roleForEventLazy(issuer, event)) { role ->
             role.isEqualOrHigherThan(ScopeRole.THR_ADMIN)
         }
 
-    private fun canManageDeadlineAssignees(issuer: User, deadline: Deadline): Boolean =
-        issuer.isAdminOrHasRoleAnd(roleForDeadlineLazy(issuer, deadline)) { role ->
+    private fun canManageEventAssignees(issuer: User, event: Event): Boolean =
+        issuer.isAdminOrHasRoleAnd(roleForEventLazy(issuer, event)) { role ->
             role.isEqualOrHigherThan(ScopeRole.THR_ADMIN)
         }
 
     // ===========================
-    // Deadlines attachments
+    // Events attachments
     // ===========================
-    fun canManageDeadlineAttachments(issuer: User, deadline: Deadline): Boolean =
-        issuer.isAdminOrHasRoleAnd(roleForDeadlineLazy(issuer, deadline)) { role ->
-            role.isEqualOrHigherThan(ScopeRole.DDL_ASSIGNEE)
+    fun canManageEventAttachments(issuer: User, event: Event): Boolean =
+        issuer.isAdminOrHasRoleAnd(roleForEventLazy(issuer, event)) { role ->
+            role.isEqualOrHigherThan(ScopeRole.EVT_ASSIGNEE)
         }
 
-    fun canUpdateDeadlineAttachment(issuer: User, attachment: Attachment): Boolean =
+    fun canUpdateEventAttachment(issuer: User, attachment: Attachment): Boolean =
         issuer.isAdminOr { issuer.id == attachment.uploadedBy?.id }
 
-    fun canDeleteDeadlineAttachment(issuer: User, attachment: Attachment): Boolean =
-        issuer.isAdminOrHasRoleAnd(roleForDeadlineLazy(issuer, attachment.deadline)) { role ->
+    fun canDeleteEventAttachment(issuer: User, attachment: Attachment): Boolean =
+        issuer.isAdminOrHasRoleAnd(roleForEventLazy(issuer, attachment.event)) { role ->
             role.isEqualOrHigherThan(ScopeRole.THR_ADMIN) || issuer.id == attachment.uploadedBy?.id
         }
 
@@ -253,7 +253,7 @@ class PermissionService(
         when (permissionScope) {
             is OrganizationScope -> canManageOrganizationMembers(issuer, permissionScope.orgId)
             is ThreadScope -> canManageThreadAssignees(issuer, permissionScope.thread)
-            is DeadlineScope -> canManageDeadlineAssignees(issuer, permissionScope.deadline)
+            is EventScope -> canManageEventAssignees(issuer, permissionScope.event)
         }
 
     fun canRemoveAssignee(issuer: User, permissionScope: PermissionScope, memberRole: ScopeRole): Boolean {
@@ -262,7 +262,7 @@ class PermissionService(
         val userRole: ScopeRole = when (permissionScope) {
             is OrganizationScope -> roleForOrganizationLazy(issuer, permissionScope.orgId)
             is ThreadScope -> roleForThreadLazy(issuer, permissionScope.thread)
-            is DeadlineScope -> roleForDeadlineLazy(issuer, permissionScope.deadline)
+            is EventScope -> roleForEventLazy(issuer, permissionScope.event)
         }() ?: return false
 
         return userRole.isHigherThan(memberRole)
@@ -283,21 +283,21 @@ class PermissionService(
                     false
                 }
             is ThreadScope -> hasThreadAccess(issuer, permissionScope.thread)
-            is DeadlineScope -> hasDeadlineAccess(issuer, permissionScope.deadline)
+            is EventScope -> hasEventAccess(issuer, permissionScope.event)
         }
 
     fun canDelete(issuer: User, permissionScope: PermissionScope) =
         when (permissionScope) {
             is OrganizationScope -> canDeleteOrganization(issuer, permissionScope.orgId)
             is ThreadScope -> canDeleteThread(issuer, permissionScope.thread)
-            is DeadlineScope -> canDeleteDeadline(issuer, permissionScope.deadline)
+            is EventScope -> canDeleteEvent(issuer, permissionScope.event)
         }
 
     fun canUpdate(issuer: User, permissionScope: PermissionScope) =
         when (permissionScope) {
             is OrganizationScope -> canUpdateOrganization(issuer, permissionScope.orgId)
             is ThreadScope -> canUpdateThread(issuer, permissionScope.thread)
-            is DeadlineScope -> canUpdateDeadline(issuer, permissionScope.deadline)
+            is EventScope -> canUpdateEvent(issuer, permissionScope.event)
         }
 
     /*
@@ -320,7 +320,7 @@ class PermissionService(
         issuer.isAdminOr {
             accountsLinkedForMessenger < usersProperties.maxLinkedAccountsPerMessenger
         }
-    
+
     fun canManageIntegrationChat(issuer: User, issuerHasMessengerChatAdminRights: Boolean) =
         issuer.isAdminOr { issuerHasMessengerChatAdminRights }
 

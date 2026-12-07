@@ -15,10 +15,10 @@ import xyz.om3lette.deadlines_api.data.integration.chat.repo.ChatRepository
 import xyz.om3lette.deadlines_api.data.integration.chat.repo.ChatSubscriptionRepository
 import xyz.om3lette.deadlines_api.data.integration.common.enums.IntegrationResultKey
 import xyz.om3lette.deadlines_api.data.integration.messengerAccount.repo.UserMessengerAccountRepository
-import xyz.om3lette.deadlines_api.data.permissions.dto.DeadlineScope
+import xyz.om3lette.deadlines_api.data.permissions.dto.EventScope
 import xyz.om3lette.deadlines_api.data.permissions.dto.OrganizationScope
 import xyz.om3lette.deadlines_api.data.permissions.dto.ThreadScope
-import xyz.om3lette.deadlines_api.data.scopes.deadline.repo.DeadlineRepository
+import xyz.om3lette.deadlines_api.data.scopes.event.repo.EventRepository
 import xyz.om3lette.deadlines_api.data.scopes.organization.repo.OrganizationRepository
 import xyz.om3lette.deadlines_api.data.scopes.thread.repo.ThreadRepository
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeType
@@ -38,7 +38,7 @@ class IntegrationSubscriptionServiceTest {
     private val organizationRepository: OrganizationRepository = mockk()
     private val chatRepository: ChatRepository = mockk()
     private val chatSubscriptionRepository: ChatSubscriptionRepository = mockk()
-    private val deadlineRepository: DeadlineRepository = mockk()
+    private val eventRepository: EventRepository = mockk()
     private val threadRepository: ThreadRepository = mockk()
     private val languageResolver = IntegrationLanguageResolver(
         userMessengerAccountRepository,
@@ -51,7 +51,7 @@ class IntegrationSubscriptionServiceTest {
         organizationRepository,
         chatRepository,
         chatSubscriptionRepository,
-        deadlineRepository,
+        eventRepository,
         threadRepository,
         languageResolver
     )
@@ -61,7 +61,7 @@ class IntegrationSubscriptionServiceTest {
     private val chat = IntegrationTestFixtures.chat(language = Language.RU)
     private val organization = DomainObjectBuilder.organization(id = 101)
     private val thread = DomainObjectBuilder.thread(organization, id = 202)
-    private val deadline = DomainObjectBuilder.deadline(thread, id = 303)
+    private val event = DomainObjectBuilder.event(thread, id = 303)
 
     @Test
     fun `subscribeToOrganization saves organization subscription`() {
@@ -109,24 +109,24 @@ class IntegrationSubscriptionServiceTest {
     }
 
     @Test
-    fun `subscribeToDeadline saves deadline subscription`() {
+    fun `subscribeToEvent saves event subscription`() {
         val savedSubscription = slot<ChatSubscription>()
         everyAccountExists()
-        every { deadlineRepository.findById(deadline.id) } returns Optional.of(deadline)
-        every { permissionService.hasAccess(user, any<DeadlineScope>()) } returns true
+        every { eventRepository.findById(event.id) } returns Optional.of(event)
+        every { permissionService.hasAccess(user, any<EventScope>()) } returns true
         everyChatExists()
         every { chatSubscriptionRepository.saveAndFlush(capture(savedSubscription)) } answers { savedSubscription.captured }
 
-        val result = service.subscribeToDeadline(
+        val result = service.subscribeToEvent(
             IntegrationTestFixtures.ISSUER_ACCOUNT_ID,
-            deadline.id,
+            event.id,
             IntegrationTestFixtures.MESSENGER_CHAT_ID,
             Messenger.TELEGRAM
         )
 
-        assertEquals(IntegrationResultKey.SUBSCRIBE_SUCCESS.value(ScopeType.DEADLINE), result.key)
-        assertEquals(deadline.id, savedSubscription.captured.scopeId)
-        assertEquals(ScopeType.DEADLINE, savedSubscription.captured.scopeType)
+        assertEquals(IntegrationResultKey.SUBSCRIBE_SUCCESS.value(ScopeType.EVENT), result.key)
+        assertEquals(event.id, savedSubscription.captured.scopeId)
+        assertEquals(ScopeType.EVENT, savedSubscription.captured.scopeType)
     }
 
     @Test
@@ -240,10 +240,10 @@ class IntegrationSubscriptionServiceTest {
     }
 
     @Test
-    fun `subscribeToDeadline fails when chat is missing`() {
+    fun `subscribeToEvent fails when chat is missing`() {
         everyAccountExists()
-        every { deadlineRepository.findById(deadline.id) } returns Optional.of(deadline)
-        every { permissionService.hasAccess(user, any<DeadlineScope>()) } returns true
+        every { eventRepository.findById(event.id) } returns Optional.of(event)
+        every { permissionService.hasAccess(user, any<EventScope>()) } returns true
         every {
             chatRepository.findByMessengerChatIdAndMessenger(
                 IntegrationTestFixtures.MESSENGER_CHAT_ID, Messenger.TELEGRAM
@@ -251,9 +251,9 @@ class IntegrationSubscriptionServiceTest {
         } returns null
 
         val exception = assertFailsWith<GrpcKeyLocaleException> {
-            service.subscribeToDeadline(
+            service.subscribeToEvent(
                 IntegrationTestFixtures.ISSUER_ACCOUNT_ID,
-                deadline.id,
+                event.id,
                 IntegrationTestFixtures.MESSENGER_CHAT_ID,
                 Messenger.TELEGRAM
             )
@@ -264,40 +264,40 @@ class IntegrationSubscriptionServiceTest {
     }
 
     @Test
-    fun `subscribeToDeadline fails when deadline is missing`() {
+    fun `subscribeToEvent fails when event is missing`() {
         everyAccountExists()
-        every { deadlineRepository.findById(deadline.id) } returns Optional.empty()
+        every { eventRepository.findById(event.id) } returns Optional.empty()
 
         val exception = assertFailsWith<GrpcKeyLocaleException> {
-            service.subscribeToDeadline(
+            service.subscribeToEvent(
                 IntegrationTestFixtures.ISSUER_ACCOUNT_ID,
-                deadline.id,
+                event.id,
                 IntegrationTestFixtures.MESSENGER_CHAT_ID,
                 Messenger.TELEGRAM
             )
         }
 
         assertEquals(Status.NOT_FOUND, exception.status)
-        assertEquals(IntegrationResultKey.DEADLINE_NOT_FOUND.value(), exception.key)
+        assertEquals(IntegrationResultKey.EVENT_NOT_FOUND.value(), exception.key)
     }
 
     @Test
-    fun `subscribeToDeadline fails when permission is denied`() {
+    fun `subscribeToEvent fails when permission is denied`() {
         everyAccountExists()
-        every { deadlineRepository.findById(deadline.id) } returns Optional.of(deadline)
-        every { permissionService.hasAccess(user, any<DeadlineScope>()) } returns false
+        every { eventRepository.findById(event.id) } returns Optional.of(event)
+        every { permissionService.hasAccess(user, any<EventScope>()) } returns false
 
         val exception = assertFailsWith<GrpcKeyLocaleException> {
-            service.subscribeToDeadline(
+            service.subscribeToEvent(
                 IntegrationTestFixtures.ISSUER_ACCOUNT_ID,
-                deadline.id,
+                event.id,
                 IntegrationTestFixtures.MESSENGER_CHAT_ID,
                 Messenger.TELEGRAM
             )
         }
 
         assertEquals(Status.PERMISSION_DENIED, exception.status)
-        assertEquals(IntegrationResultKey.DEADLINE_ACCESS_DENIED.value(), exception.key)
+        assertEquals(IntegrationResultKey.EVENT_ACCESS_DENIED.value(), exception.key)
     }
 
     @Test
@@ -329,12 +329,12 @@ class IntegrationSubscriptionServiceTest {
         everyChatExists()
         every { chatSubscriptionRepository.deleteByChatAndScopeIdAndScopeType(chat, organization.id, ScopeType.ORGANIZATION) } returns 1
         every { threadRepository.findAllIdsByOrganizationId(organization.id) } returns listOf(202, 203)
-        every { deadlineRepository.findAllIdsByOrganizationId(organization.id) } returns listOf(303)
+        every { eventRepository.findAllIdsByOrganizationId(organization.id) } returns listOf(303)
         every {
             chatSubscriptionRepository.deleteAllByChatAndScopeTypeAndScopeIdIn(chat, ScopeType.THREAD, listOf(202, 203))
         } returns 2
         every {
-            chatSubscriptionRepository.deleteAllByChatAndScopeTypeAndScopeIdIn(chat, ScopeType.DEADLINE, listOf(303))
+            chatSubscriptionRepository.deleteAllByChatAndScopeTypeAndScopeIdIn(chat, ScopeType.EVENT, listOf(303))
         } returns 1
 
         val result = service.unsubscribeFromOrganization(
@@ -349,13 +349,13 @@ class IntegrationSubscriptionServiceTest {
     }
 
     @Test
-    fun `unsubscribeFromThread deletes exact thread and child deadline subscriptions`() {
+    fun `unsubscribeFromThread deletes exact thread and child event subscriptions`() {
         everyAccountExists()
         everyChatExists()
         every { chatSubscriptionRepository.deleteByChatAndScopeIdAndScopeType(chat, thread.id, ScopeType.THREAD) } returns 1
-        every { deadlineRepository.findAllIdsByThreadId(thread.id) } returns listOf(303, 304)
+        every { eventRepository.findAllIdsByThreadId(thread.id) } returns listOf(303, 304)
         every {
-            chatSubscriptionRepository.deleteAllByChatAndScopeTypeAndScopeIdIn(chat, ScopeType.DEADLINE, listOf(303, 304))
+            chatSubscriptionRepository.deleteAllByChatAndScopeTypeAndScopeIdIn(chat, ScopeType.EVENT, listOf(303, 304))
         } returns 2
 
         val result = service.unsubscribeFromThread(
@@ -369,19 +369,19 @@ class IntegrationSubscriptionServiceTest {
     }
 
     @Test
-    fun `unsubscribeFromDeadline returns not subscribed when nothing is deleted`() {
+    fun `unsubscribeFromEvent returns not subscribed when nothing is deleted`() {
         everyAccountExists()
         everyChatExists()
-        every { chatSubscriptionRepository.deleteByChatAndScopeIdAndScopeType(chat, deadline.id, ScopeType.DEADLINE) } returns 0
+        every { chatSubscriptionRepository.deleteByChatAndScopeIdAndScopeType(chat, event.id, ScopeType.EVENT) } returns 0
 
-        val result = service.unsubscribeFromDeadline(
+        val result = service.unsubscribeFromEvent(
             IntegrationTestFixtures.ISSUER_ACCOUNT_ID,
-            deadline.id,
+            event.id,
             IntegrationTestFixtures.MESSENGER_CHAT_ID,
             Messenger.TELEGRAM
         )
 
-        assertEquals(IntegrationResultKey.UNSUBSCRIBE_NOT_SUBSCRIBED.value(ScopeType.DEADLINE), result.key)
+        assertEquals(IntegrationResultKey.UNSUBSCRIBE_NOT_SUBSCRIBED.value(ScopeType.EVENT), result.key)
     }
 
     @Test
@@ -397,9 +397,9 @@ class IntegrationSubscriptionServiceTest {
         every { permissionService.canManageIntegrationChat(user, false) } returns true
 
         val exception = assertFailsWith<GrpcKeyLocaleException> {
-            service.unsubscribeFromDeadline(
+            service.unsubscribeFromEvent(
                 IntegrationTestFixtures.ISSUER_ACCOUNT_ID,
-                deadline.id,
+                event.id,
                 IntegrationTestFixtures.MESSENGER_CHAT_ID,
                 Messenger.TELEGRAM
             )

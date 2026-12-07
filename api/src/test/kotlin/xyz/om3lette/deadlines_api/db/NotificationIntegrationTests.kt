@@ -15,23 +15,25 @@ import org.springframework.transaction.support.TransactionTemplate
 import tools.jackson.databind.json.JsonMapper
 import xyz.om3lette.deadlines_api.config.TestInfraMocks
 import xyz.om3lette.deadlines_api.data.integration.bot.enums.Language
-import xyz.om3lette.deadlines_api.data.notifications.event.DeadlineDueChangedNotificationEvent
-import xyz.om3lette.deadlines_api.data.notifications.event.DeadlineNotificationEvent
+import xyz.om3lette.deadlines_api.data.notifications.event.EventDateChangedNotification
+import xyz.om3lette.deadlines_api.data.notifications.event.EventReminderNotification
 import xyz.om3lette.deadlines_api.data.notifications.event.NotificationEvent
 import xyz.om3lette.deadlines_api.data.outbox.repo.OutboxRepository
-import xyz.om3lette.deadlines_api.data.scopes.deadline.model.Deadline
+import xyz.om3lette.deadlines_api.data.scopes.event.model.Event
+import xyz.om3lette.deadlines_api.data.scopes.event.model.EventKind
+import xyz.om3lette.deadlines_api.data.scopes.thread.repo.ThreadRepository
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeRole
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeType
 import xyz.om3lette.deadlines_api.data.user.model.User
 import xyz.om3lette.deadlines_api.db.DatabaseObjectBuilder.insertOrganization
 import xyz.om3lette.deadlines_api.db.DatabaseObjectBuilder.insertThread
-import xyz.om3lette.deadlines_api.db.DatabaseObjectBuilder.insertDeadline
+import xyz.om3lette.deadlines_api.db.DatabaseObjectBuilder.insertEvent
 import xyz.om3lette.deadlines_api.db.DatabaseObjectBuilder.insertBot
 import xyz.om3lette.deadlines_api.db.DatabaseObjectBuilder.insertChat
 import xyz.om3lette.deadlines_api.db.DatabaseObjectBuilder.insertChatSubscription
 import xyz.om3lette.deadlines_api.db.DatabaseObjectBuilder.insertUser
 import xyz.om3lette.deadlines_api.db.DatabaseObjectBuilder.insertUserScope
-import xyz.om3lette.deadlines_api.services.DeadlineService
+import xyz.om3lette.deadlines_api.services.EventService
 import xyz.om3lette.deadlines_api.services.notifications.NotificationService
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -48,13 +50,14 @@ class NotificationIntegrationTests {
     @Autowired private lateinit var em: EntityManager
     @Autowired private lateinit var notificationService: NotificationService
     @Autowired private lateinit var outboxRepository: OutboxRepository
-    @Autowired private lateinit var deadlineService: DeadlineService
+    @Autowired private lateinit var eventService: EventService
     @Autowired private lateinit var transactionManager: PlatformTransactionManager
+    @Autowired private lateinit var threadRepository: ThreadRepository
 
     private val mapper = JsonMapper.builder().build()
     private val organizationId = 8_100L
     private val threadId = 8_200L
-    private val deadlineId = 8_300L
+    private val eventId = 8_300L
     private val fallbackBotId = 8_400L
     private val messengerBotId = 9_400L
     private val ownerId = 8_600L
@@ -79,7 +82,7 @@ class NotificationIntegrationTests {
     private fun fixtures(completed: Boolean = false, subscriptions: Boolean = true) {
         insertOrganization(jdbc, organizationId)
         insertThread(jdbc, threadId, organizationId)
-        insertDeadline(jdbc, deadlineId, threadId, isCompleted = completed)
+        insertEvent(jdbc, eventId, threadId, isCompleted = completed)
         // Only one bot per messenger is allowed; other integration tests may have registered it.
         val botId = jdbc.queryForList("SELECT id FROM bots WHERE messenger = 'TELEGRAM'", Long::class.java)
             .firstOrNull() ?: fallbackBotId.also { insertBot(jdbc, it, messengerBotId) }
@@ -87,7 +90,7 @@ class NotificationIntegrationTests {
             insertChat(jdbc, chat.id, chat.messengerChatId, botId, language = chat.language, timeZone = chat.timeZone)
         }
         if (subscriptions) {
-            insertChatSubscription(jdbc, multiScopeChat.id, ScopeType.DEADLINE, deadlineId)
+            insertChatSubscription(jdbc, multiScopeChat.id, ScopeType.EVENT, eventId)
             insertChatSubscription(jdbc, multiScopeChat.id, ScopeType.THREAD, threadId)
             insertChatSubscription(jdbc, multiScopeChat.id, ScopeType.ORGANIZATION, organizationId)
             insertChatSubscription(jdbc, threadChat.id, ScopeType.THREAD, threadId)
@@ -104,7 +107,7 @@ class NotificationIntegrationTests {
             VALUES (?, ?, now() - interval '1 minute', 'ONE_HOUR', 'P')
             """.trimIndent(),
             reminderId,
-            deadlineId
+            eventId
         )
     }
 
@@ -121,13 +124,49 @@ class NotificationIntegrationTests {
 
     @Test
     @Transactional
+    fun `alerts retain their kind in reminder and date change payloads`() {
+        fixtures()
+        jdbc.update("UPDATE deadlines SET kind = 'ALERT' WHERE id = ?", eventId)
+        insertReminder()
+
+        notificationService.enqueueScheduledReminders(batchSize)
+        notificationService.notifyEventDueChanged(eventId, Instant.EPOCH, Instant.now())
+
+        val events = payloads()
+        assertEquals(recipientChats.size * 2, events.size)
+        events.forEach {
+            val kind = when (it) {
+                is EventReminderNotification -> it.event.kind
+                is EventDateChangedNotification -> it.event.kind
+            }
+            assertEquals(EventKind.ALERT, kind)
+        }
+    }
+
+    @Test
+    @Transactional
+    fun `completed alerts participate in event completion statistics`() {
+        fixtures()
+        jdbc.update("UPDATE deadlines SET is_completed = true WHERE id = ?", eventId)
+        insertEvent(jdbc, eventId + 1, threadId)
+        insertEvent(jdbc, eventId + 2, threadId)
+        jdbc.update("UPDATE deadlines SET kind = 'ALERT', is_completed = true WHERE id = ?", eventId + 2)
+
+        val stats = threadRepository.getThreadStats(listOf(threadId)).single()
+        assertEquals(3L, stats.events)
+        assertEquals(2L, stats.completedEvents)
+        assertEquals("DEADLINE", jdbc.queryForObject("SELECT kind FROM deadlines WHERE id = ?", String::class.java, eventId))
+    }
+
+    @Test
+    @Transactional
     fun `scheduled reminders use shared deduplicated recipients and chat preferences`() {
         fixtures()
         insertReminder()
 
         notificationService.enqueueScheduledReminders(batchSize)
 
-        val events = payloads().map { it as DeadlineNotificationEvent }
+        val events = payloads().map { it as EventReminderNotification }
         assertEquals(recipientChats.map { it.messengerChatId }, events.map { it.chatId })
         assertEquals(multiScopeChat.language, events.first().language)
         assertEquals(multiScopeChat.timeZone, events.first().timeZone)
@@ -142,35 +181,35 @@ class NotificationIntegrationTests {
 
     @Test
     @Transactional
-    fun `due changes on active deadlines capture context and dates without a reminder id`() {
+    fun `due changes on active events capture context and dates without a reminder id`() {
         fixtures()
-        val deadline = em.find(Deadline::class.java, deadlineId)
-        val oldDue = deadline.due
+        val event = em.find(Event::class.java, eventId)
+        val oldDue = event.due
         val newDue = Instant.now().plus(3, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS)
 
-        deadlineService.patchDeadline(
-            em.find(User::class.java, ownerId), deadlineId, "Updated title", null, null, newDue
+        eventService.patchEvent(
+            em.find(User::class.java, ownerId), eventId, "Updated title", null, null, newDue
         )
 
-        val events = payloads().map { it as DeadlineDueChangedNotificationEvent }
+        val events = payloads().map { it as EventDateChangedNotification }
         assertEquals(recipientChats.map { it.messengerChatId }, events.map { it.chatId })
         events.forEach {
             assertEquals(oldDue, it.oldDue)
             assertEquals(newDue, it.newDue)
-            assertEquals(newDue, it.deadline.due)
-            assertEquals("Updated title", it.deadline.title)
+            assertEquals(newDue, it.event.due)
+            assertEquals("Updated title", it.event.title)
         }
         assertEquals(multiScopeChat.language, events.first().language)
         assertEquals(multiScopeChat.timeZone, events.first().timeZone)
         jdbc.queryForList("SELECT notification_id, source FROM notification_outbox").forEach {
             assertNull(it["notification_id"])
-            assertEquals("DDL_DUE_CHANGED", it["source"])
+            assertEquals("EVT_DUE_CHANGED", it["source"])
         }
 
         // Later edits must not change the already queued message snapshot.
-        deadline.title = "Another title"
+        event.title = "Another title"
         em.flush()
-        assertEquals("Updated title", (payloads().first() as DeadlineDueChangedNotificationEvent).deadline.title)
+        assertEquals("Updated title", (payloads().first() as EventDateChangedNotification).event.title)
 
         val deliveries = outboxRepository.claimBatch(batchSize, maxRetries)
         assertEquals(recipientChats.size, deliveries.size)
@@ -179,19 +218,19 @@ class NotificationIntegrationTests {
 
     @Test
     @Transactional
-    fun `completed deadlines remain in the view but do not receive notifications`() {
+    fun `completed events remain in the view but do not receive notifications`() {
         fixtures(completed = true)
         insertReminder()
 
         assertEquals(
             recipientChats.size,
             jdbc.queryForObject(
-                "SELECT count(*) FROM deadline_notification_recipients WHERE deadline_id = ?",
+                "SELECT count(*) FROM event_notification_recipients WHERE event_id = ?",
                 Int::class.java,
-                deadlineId
+                eventId
             )
         )
-        notificationService.notifyDeadlineDueChanged(deadlineId, Instant.EPOCH, Instant.now())
+        notificationService.notifyEventDueChanged(eventId, Instant.EPOCH, Instant.now())
         notificationService.enqueueScheduledReminders(batchSize)
 
         assertEquals(emptyList(), payloads())
@@ -204,7 +243,7 @@ class NotificationIntegrationTests {
         fixtures(subscriptions = false)
         insertReminder()
 
-        notificationService.notifyDeadlineDueChanged(deadlineId, Instant.EPOCH, Instant.now())
+        notificationService.notifyEventDueChanged(eventId, Instant.EPOCH, Instant.now())
         notificationService.enqueueScheduledReminders(batchSize)
 
         assertEquals(emptyList(), payloads())
@@ -212,33 +251,33 @@ class NotificationIntegrationTests {
     }
 
     @Test
-    fun `deadline changes and outbox deliveries roll back together`() {
+    fun `event changes and outbox deliveries roll back together`() {
         val transactionTemplate = TransactionTemplate(transactionManager)
         transactionTemplate.executeWithoutResult {
             fixtures()
         }
-        val oldDue = jdbc.queryForObject("SELECT due FROM deadlines WHERE id = ?", OffsetDateTime::class.java, deadlineId)
+        val oldDue = jdbc.queryForObject("SELECT due FROM deadlines WHERE id = ?", OffsetDateTime::class.java, eventId)
 
         try {
             assertThrows<IllegalStateException> {
                 transactionTemplate.executeWithoutResult {
-                    deadlineService.patchDeadline(
-                        em.find(User::class.java, ownerId), deadlineId, null, null, null,
+                    eventService.patchEvent(
+                        em.find(User::class.java, ownerId), eventId, null, null, null,
                         Instant.now().plus(3, ChronoUnit.DAYS)
                     )
 
                     assertEquals(recipientChats.size, payloads().size)
-                    throw IllegalStateException("Roll back the deadline edit")
+                    throw IllegalStateException("Roll back the event edit")
                 }
             }
 
             assertEquals(
                 oldDue,
-                jdbc.queryForObject("SELECT due FROM deadlines WHERE id = ?", OffsetDateTime::class.java, deadlineId)
+                jdbc.queryForObject("SELECT due FROM deadlines WHERE id = ?", OffsetDateTime::class.java, eventId)
             )
             assertEquals(
                 0,
-                jdbc.queryForObject("SELECT count(*) FROM notification_outbox WHERE source = 'DDL_DUE_CHANGED'", Int::class.java)
+                jdbc.queryForObject("SELECT count(*) FROM notification_outbox WHERE source = 'EVT_DUE_CHANGED'", Int::class.java)
             )
         } finally {
             jdbc.update("DELETE FROM organizations WHERE id = ?", organizationId)

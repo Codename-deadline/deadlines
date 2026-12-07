@@ -119,8 +119,8 @@
         "orgId": "ID организации",
         "threadId": "ID раздела",
         "thrId": "ID раздела",
-        "deadlineId": "ID дедлайна",
-        "ddlId": "ID дедлайна",
+        "eventId": "ID события",
+        "evtId": "ID события",
         "attachmentId": "ID вложения",
         "invitationId": "ID приглашения",
         "memberUsername": "Имя участника",
@@ -186,9 +186,9 @@
       "thread": {
         "not-found": "Раздел не найден."
       },
-      "deadline": {
-        "not-found": "Дедлайн не найден.",
-        "invalid-timestamp": "Дедлайн должен быть как минимум на {min} минут в будущем. Осталось только {remaining} минут.",
+      "event": {
+        "not-found": "Событие не найдено.",
+        "invalid-timestamp": "Дата должна быть как минимум на {min} минут в будущем. Осталось только {remaining} минут.",
         "assignee-limit-exceeded": "Превышен лимит исполнителей."
       },
       "integration": {
@@ -295,7 +295,7 @@
     "buttons": {
       "organizations": "Организации",
       "threads": "Разделы",
-      "deadlines": "Дедлайны",
+      "events": "События",
       "invitations": "Приглашения"
     }
   },
@@ -395,7 +395,7 @@
         "username": "Имя пользователя",
         "invitations": "Приглашения",
         "visibility": "Видимость",
-        "due-date": "Дата дедлайна",
+        "due-date": "Дата и время",
         "filename": "Имя файла",
         "file": "Файл",
         "file-size": "Размер",
@@ -456,12 +456,12 @@
         "assignee": "Исполнитель",
         "owner": "Владелец"
       },
-      "x-of-total-deadlines-done": "Выполнено {done} из {total} дедлайнов "
+      "x-of-total-events-done": "Выполнено {done} из {total} событий"
     },
-    "deadline": {
-      "name": "Дедлайн",
-      "header": "Дедлайны",
-      "description": "Управляйте всеми дедлайнами и отслеживайте их",
+    "event": {
+      "name": "Событие",
+      "header": "Дедлайны и оповещения",
+      "description": "Сроки выполнения и важные даты",
       "no-assignees": "Исполнители пока не добавлены",
       "assigned-to": "Исполнители",
       "files": "файлы",
@@ -482,7 +482,7 @@
         "ambiguous": "Это местное время наступает дважды. Выберите нужный вариант:",
         "earlier": "Первый вариант (UTC{offset})",
         "later": "Второй вариант (UTC{offset})",
-        "minimum": "Дедлайн должен быть как минимум на {minutes} минут в будущем."
+        "minimum": "Дата должна быть как минимум на {minutes} минут в будущем."
       },
       "role": {
         "assignee": "Исполнитель"
@@ -490,9 +490,21 @@
       "state": {
         "open": "Открыт",
         "overdue": "Просрочен",
-        "completed": "Выполнен"
+        "completed": "Выполнен",
+        "upcoming": "Ожидается",
+        "occurred": "Дата наступила"
       },
-      "no-attachments": "Вложений пока нет"
+      "no-attachments": "Вложений пока нет",
+      "entry-type": "Тип записи",
+      "kind": {
+        "DEADLINE": "Дедлайн",
+        "ALERT": "Оповещение"
+      },
+      "kind-description": {
+        "DEADLINE": "Задача со сроком выполнения.",
+        "ALERT": "Важная дата с напоминаниями."
+      },
+      "alert-date": "Дата события"
     },
     "invitation": {
       "header": "Приглашения",

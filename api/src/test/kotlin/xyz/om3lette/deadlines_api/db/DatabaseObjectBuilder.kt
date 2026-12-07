@@ -67,11 +67,11 @@ object DatabaseObjectBuilder {
         )
     }
 
-    fun insertDeadline(
+    fun insertEvent(
         jdbc: JdbcTemplate,
         id: Long,
         threadId: Long,
-        title: String = "Database Test Deadline",
+        title: String = "Database Test Event",
         isCompleted: Boolean = false
     ) {
         jdbc.update(

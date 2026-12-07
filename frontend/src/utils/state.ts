@@ -1,8 +1,7 @@
-import type { DeadlineModel } from "@/api/adapters/deadline";
-import type { DeadlineState } from "@/types/state";
+import type { EventModel } from "@/api/adapters/event";
+import { EVENT_PRESENTATIONS } from "@/domain/events";
+import type { EventDisplayState } from "@/types/state";
 
-export const computeDeadlineState = (deadline: Pick<DeadlineModel, "due" | "isCompleted">): DeadlineState => {
-  if (deadline.isCompleted) return "completed";
-  if (Date.now() > deadline.due) return "overdue";
-  return "open";
+export const computeEventState = (event: Pick<EventModel, "due" | "isCompleted" | "kind">): EventDisplayState => {
+  return EVENT_PRESENTATIONS[event.kind].state(event, Date.now());
 };

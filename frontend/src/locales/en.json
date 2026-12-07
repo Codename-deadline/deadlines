@@ -119,8 +119,8 @@
         "orgId": "Organization ID",
         "threadId": "Thread ID",
         "thrId": "Thread ID",
-        "deadlineId": "Deadline ID",
-        "ddlId": "Deadline ID",
+        "eventId": "Event ID",
+        "evtId": "Event ID",
         "attachmentId": "Attachment ID",
         "invitationId": "Invitation ID",
         "memberUsername": "Member username",
@@ -186,9 +186,9 @@
       "thread": {
         "not-found": "The thread was not found."
       },
-      "deadline": {
-        "not-found": "The deadline was not found.",
-        "invalid-timestamp": "The deadline must be at least {min} minutes in the future. Only {remaining} minutes remain.",
+      "event": {
+        "not-found": "The event was not found.",
+        "invalid-timestamp": "The date must be at least {min} minutes in the future. Only {remaining} minutes remain.",
         "assignee-limit-exceeded": "Assignee limit exceeded."
       },
       "integration": {
@@ -295,7 +295,7 @@
     "buttons": {
       "organizations": "Organizations",
       "threads": "Threads",
-      "deadlines": "Deadlines",
+      "events": "Events",
       "invitations": "Invitations"
     }
   },
@@ -395,7 +395,7 @@
         "username": "Username",
         "invitations": "Invitations",
         "visibility": "Visibility",
-        "due-date": "Due date",
+        "due-date": "Date and time",
         "filename": "Filename",
         "file": "File",
         "file-size": "Size",
@@ -456,12 +456,12 @@
         "assignee": "Assignee",
         "owner": "Owner"
       },
-      "x-of-total-deadlines-done": "{done} of {total} deadlines done "
+      "x-of-total-events-done": "{done} of {total} events completed"
     },
-    "deadline": {
-      "name": "Deadline",
-      "header": "Deadlines",
-      "description": "Manage and track all deadlines",
+    "event": {
+      "name": "Event",
+      "header": "Deadlines and alerts",
+      "description": "Track due dates and important events",
       "no-assignees": "No assignees yet",
       "assigned-to": "Assigned to",
       "files": "files",
@@ -482,7 +482,7 @@
         "ambiguous": "This local time occurs twice. Choose which occurrence to use:",
         "earlier": "Earlier occurrence (UTC{offset})",
         "later": "Later occurrence (UTC{offset})",
-        "minimum": "The deadline must be at least {minutes} minutes in the future."
+        "minimum": "The date must be at least {minutes} minutes in the future."
       },
       "role": {
         "assignee": "Assignee"
@@ -490,9 +490,21 @@
       "state": {
         "open": "Open",
         "overdue": "Overdue",
-        "completed": "Completed"
+        "completed": "Completed",
+        "upcoming": "Upcoming",
+        "occurred": "Occurred"
       },
-      "no-attachments": "No attachments yet"
+      "no-attachments": "No attachments yet",
+      "entry-type": "Entry type",
+      "kind": {
+        "DEADLINE": "Deadline",
+        "ALERT": "Alert"
+      },
+      "kind-description": {
+        "DEADLINE": "A task with a due date.",
+        "ALERT": "An important date with reminders."
+      },
+      "alert-date": "Event date"
     },
     "invitation": {
       "header": "Invitations",

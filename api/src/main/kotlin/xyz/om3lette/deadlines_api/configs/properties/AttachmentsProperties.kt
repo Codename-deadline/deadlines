@@ -8,5 +8,5 @@ import org.springframework.validation.annotation.Validated
 @ConfigurationProperties("attachments")
 data class AttachmentsProperties(
     @field:Min(0)
-    val maxPerDeadline: Long = 25
+    val maxPerEvent: Long = 25
 )

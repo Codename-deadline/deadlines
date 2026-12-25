@@ -133,14 +133,14 @@ class EventScopeMigrationTest {
                 assertEquals(
                     1,
                     jdbc.queryForObject(
-                        "SELECT count(*) FROM event_attachments WHERE deadline_id = 4",
+                        "SELECT count(*) FROM event_attachments WHERE event_id = 4",
                         Int::class.java
                     )
                 )
                 assertEquals(
                     1,
                     jdbc.queryForObject(
-                        "SELECT count(*) FROM deadline_notifications WHERE deadline_id = 4",
+                        "SELECT count(*) FROM event_notifications WHERE event_id = 4",
                         Int::class.java
                     )
                 )
@@ -204,7 +204,7 @@ class EventScopeMigrationTest {
                 }
                 jdbc.update("DELETE FROM events WHERE id = 4")
                 assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM event_attachments", Int::class.java))
-                assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM deadline_notifications", Int::class.java))
+                assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM event_notifications", Int::class.java))
                 assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM user_scopes", Int::class.java))
                 assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM chat_subscriptions", Int::class.java))
             } finally {

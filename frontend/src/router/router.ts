@@ -19,6 +19,10 @@ const router = createRouter({
       component: () => import("../views/EventsView.vue"),
     },
     {
+      path: "/deadlines",
+      redirect: "/events",
+    },
+    {
       path: "/invitations",
       name: "Invitations",
       component: () => import("../views/InvitationsView.vue"),
@@ -37,6 +41,13 @@ const router = createRouter({
       path: "/event",
       name: "Event",
       component: () => import("../views/EventView.vue"),
+    },
+    {
+      path: "/deadline",
+      redirect: (to) => {
+        const { ddlId, ...query } = to.query;
+        return { name: "Event", query: { ...query, evtId: query.evtId ?? ddlId }, hash: to.hash };
+      },
     },
     {
       path: "/profile",

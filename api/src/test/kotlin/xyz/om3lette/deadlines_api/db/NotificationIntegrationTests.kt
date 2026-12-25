@@ -103,7 +103,7 @@ class NotificationIntegrationTests {
     private fun insertReminder() {
         jdbc.update(
             """
-            INSERT INTO deadline_notifications (id, deadline_id, send_at, type, status)
+            INSERT INTO event_notifications (id, event_id, send_at, type, status)
             VALUES (?, ?, now() - interval '1 minute', 'ONE_HOUR', 'P')
             """.trimIndent(),
             reminderId,
@@ -117,7 +117,7 @@ class NotificationIntegrationTests {
     ).map { mapper.readValue(it, NotificationEvent::class.java) }
 
     private fun reminderStatus(): String? = jdbc.queryForObject(
-        "SELECT status FROM deadline_notifications WHERE id = ?",
+        "SELECT status FROM event_notifications WHERE id = ?",
         String::class.java,
         reminderId
     )

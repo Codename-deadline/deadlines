@@ -15,12 +15,12 @@ class EventReminderCustomRepositoryImpl(
     override fun findNotificationRecipientsAndInsertIntoOutbox(batchSize: Int) {
         val sql = """
             WITH due AS (
-                SELECT dn.id AS notification_id, dn.type, dn.deadline_id AS event_id
-                FROM deadline_notifications dn
-                WHERE dn.send_at <= now() AND dn.status = 'P'
-                ORDER BY dn.send_at, dn.id
+                SELECT en.id AS notification_id, en.type, en.event_id
+                FROM event_notifications en
+                WHERE en.send_at <= now() AND en.status = 'P'
+                ORDER BY en.send_at, en.id
                 LIMIT :batch_size
-                FOR UPDATE OF dn SKIP LOCKED
+                FOR UPDATE OF en SKIP LOCKED
             ),
             inserted AS (
                 INSERT INTO notification_outbox (
@@ -69,7 +69,7 @@ class EventReminderCustomRepositoryImpl(
                 WHERE r.is_completed = false
                 RETURNING notification_id
             )
-            UPDATE deadline_notifications dn
+            UPDATE event_notifications en
             SET status = CASE
                 WHEN EXISTS (
                     SELECT 1
@@ -79,7 +79,7 @@ class EventReminderCustomRepositoryImpl(
                 ELSE 'S'
             END
             FROM due m
-            WHERE dn.id = m.notification_id
+            WHERE en.id = m.notification_id
         """.trimIndent()
 
         em.createNativeQuery(sql)
@@ -92,21 +92,21 @@ class EventReminderCustomRepositoryImpl(
         if (notificationIds.isEmpty()) return
 
         val sql = """
-            UPDATE deadline_notifications dn
+            UPDATE event_notifications en
             SET status = CASE
                 WHEN EXISTS (
                     SELECT 1
                     FROM notification_outbox no
-                    WHERE no.notification_id = dn.id AND no.status = 'F'
+                    WHERE no.notification_id = en.id AND no.status = 'F'
                 ) THEN 'F'
                 ELSE 'S'
             END
-            WHERE dn.id IN (:notification_ids)
-                AND dn.status = 'I'
+            WHERE en.id IN (:notification_ids)
+                AND en.status = 'I'
                 AND NOT EXISTS (
                     SELECT 1
                     FROM notification_outbox no
-                    WHERE no.notification_id = dn.id AND no.status IN ('P', 'I')
+                    WHERE no.notification_id = en.id AND no.status IN ('P', 'I')
                 )
         """.trimIndent()
 

@@ -16,7 +16,7 @@ import java.time.Instant
 @Table(name = "event_attachments")
 data class Attachment(
     @Id
-    @SequenceGenerator(name = "evt_attach_seq", sequenceName = "ddl_attach_sequence", initialValue = 1)
+    @SequenceGenerator(name = "evt_attach_seq", sequenceName = "event_attachment_sequence", initialValue = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "evt_attach_seq")
     val id: Long,
 
@@ -41,7 +41,7 @@ data class Attachment(
 
     @ManyToOne(fetch = FetchType.EAGER)
     @OnDelete(action = OnDeleteAction.CASCADE)
-    @JoinColumn(name = "deadline_id", nullable = false)
+    @JoinColumn(name = "event_id", nullable = false)
     val event: Event,
 
     @Column(nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")

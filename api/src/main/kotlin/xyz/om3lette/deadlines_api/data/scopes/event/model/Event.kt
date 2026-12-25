@@ -18,8 +18,8 @@ import java.time.Instant
 @Table(name = "events")
 data class Event(
     @Id
-    @SequenceGenerator(name = "deadline_seq", sequenceName = "deadline_sequence", initialValue = 1)
-    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "deadline_seq")
+    @SequenceGenerator(name = "event_seq", sequenceName = "event_sequence", initialValue = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "event_seq")
     val id: Long = 0,
 
     // Thread id is needed for global role lookup

@@ -13,7 +13,7 @@ import xyz.om3lette.deadlines_api.data.user.model.User
 import java.time.Instant
 
 @Entity
-@Table(name = "deadline_attachments")
+@Table(name = "event_attachments")
 data class Attachment(
     @Id
     @SequenceGenerator(name = "evt_attach_seq", sequenceName = "ddl_attach_sequence", initialValue = 1)

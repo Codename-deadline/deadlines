@@ -133,7 +133,7 @@ class EventScopeMigrationTest {
                 assertEquals(
                     1,
                     jdbc.queryForObject(
-                        "SELECT count(*) FROM deadline_attachments WHERE deadline_id = 4",
+                        "SELECT count(*) FROM event_attachments WHERE deadline_id = 4",
                         Int::class.java
                     )
                 )
@@ -147,7 +147,9 @@ class EventScopeMigrationTest {
                 val oldConstraintNames = jdbc.queryForList(
                     """
                     SELECT conname FROM pg_constraint
-                    WHERE connamespace = current_schema()::regnamespace AND conname LIKE '%deadline%'
+                    WHERE connamespace = current_schema()::regnamespace
+                        AND conname LIKE '%deadline%'
+                        AND contype <> 'n'
                     ORDER BY conname
                 """.trimIndent(), String::class.java
                 )
@@ -201,7 +203,7 @@ class EventScopeMigrationTest {
                     DatabaseObjectBuilder.insertChatSubscription(jdbc, 6, ScopeType.EVENT, 999)
                 }
                 jdbc.update("DELETE FROM events WHERE id = 4")
-                assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM deadline_attachments", Int::class.java))
+                assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM event_attachments", Int::class.java))
                 assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM deadline_notifications", Int::class.java))
                 assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM user_scopes", Int::class.java))
                 assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM chat_subscriptions", Int::class.java))

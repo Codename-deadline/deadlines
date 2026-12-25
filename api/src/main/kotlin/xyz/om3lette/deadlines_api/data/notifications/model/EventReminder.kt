@@ -20,7 +20,7 @@ import xyz.om3lette.deadlines_api.data.scopes.event.model.Event
 import java.time.Instant
 
 @Entity
-@Table(name = "deadline_notifications")
+@Table(name = "event_notifications")
 data class EventReminder(
     @Id
     @SequenceGenerator(name = "notification_seq", sequenceName = "notification_sequence", initialValue = 1)
@@ -28,7 +28,7 @@ data class EventReminder(
     val id: Long,
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "deadline_id", nullable = false)
+    @JoinColumn(name = "event_id", nullable = false)
     val event: Event,
 
     @Column(nullable = false, columnDefinition = "TIMESTAMP WITH TIME ZONE")

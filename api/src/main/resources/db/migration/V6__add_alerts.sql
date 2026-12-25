@@ -7,8 +7,10 @@ ALTER TABLE events RENAME CONSTRAINT pk_deadlines TO pk_events;
 ALTER TABLE events RENAME CONSTRAINT fk_deadlines_thread TO fk_events_thread;
 ALTER TABLE events RENAME CONSTRAINT ck_deadlines_title TO ck_events_title;
 ALTER INDEX ix_deadlines_thread_completion RENAME TO ix_events_thread_completion;
+ALTER SEQUENCE deadline_sequence RENAME TO event_sequence;
 
 ALTER TABLE deadline_attachments RENAME TO event_attachments;
+ALTER TABLE event_attachments RENAME COLUMN deadline_id TO event_id;
 ALTER TABLE event_attachments RENAME CONSTRAINT pk_deadline_attachments TO pk_event_attachments;
 ALTER TABLE event_attachments RENAME CONSTRAINT uq_deadline_attachments_object_key TO uq_event_attachments_object_key;
 ALTER TABLE event_attachments RENAME CONSTRAINT fk_deadline_attachments_user TO fk_event_attachments_user;
@@ -17,12 +19,17 @@ ALTER TABLE event_attachments RENAME CONSTRAINT ck_deadline_attachments_filename
 ALTER TABLE event_attachments RENAME CONSTRAINT ck_deadline_attachments_size TO ck_event_attachments_size;
 ALTER INDEX ix_deadline_attachments_deadline_uploaded RENAME TO ix_event_attachments_event_uploaded;
 ALTER INDEX ix_deadline_attachments_user RENAME TO ix_event_attachments_user;
+ALTER SEQUENCE ddl_attach_sequence RENAME TO event_attachment_sequence;
 
-ALTER TABLE deadline_notifications RENAME CONSTRAINT pk_deadline_notifications TO pk_event_notifications;
-ALTER TABLE deadline_notifications RENAME CONSTRAINT fk_deadline_notifications_deadline TO fk_event_notifications_event;
-ALTER TABLE deadline_notifications RENAME CONSTRAINT ck_deadline_notifications_type TO ck_event_notifications_type;
-ALTER TABLE deadline_notifications RENAME CONSTRAINT ck_deadline_notifications_status TO ck_event_notifications_status;
+ALTER TABLE deadline_notifications RENAME TO event_notifications;
+ALTER TABLE event_notifications RENAME COLUMN deadline_id TO event_id;
+ALTER TABLE event_notifications RENAME CONSTRAINT pk_deadline_notifications TO pk_event_notifications;
+ALTER TABLE event_notifications RENAME CONSTRAINT fk_deadline_notifications_deadline TO fk_event_notifications_event;
+ALTER TABLE event_notifications RENAME CONSTRAINT ck_deadline_notifications_type TO ck_event_notifications_type;
+ALTER TABLE event_notifications RENAME CONSTRAINT ck_deadline_notifications_status TO ck_event_notifications_status;
 ALTER INDEX uq_deadline_notifications_pending_type RENAME TO uq_event_notifications_pending_type;
+ALTER INDEX ix_deadline_notifications_deadline_status RENAME TO ix_event_notifications_event_status;
+ALTER INDEX ix_deadline_notifications_due RENAME TO ix_event_notifications_due;
 
 ALTER TABLE user_scopes
     DROP CONSTRAINT ck_user_scopes_scope_type,

@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties
 import org.springframework.validation.annotation.Validated
 
 @Validated
-@ConfigurationProperties("deadlines")
+@ConfigurationProperties("events")
 data class EventsProperties(
     @field:Min(0)
     val maxAssignees: Long = 10,

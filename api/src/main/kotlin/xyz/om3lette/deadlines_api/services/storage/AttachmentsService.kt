@@ -46,7 +46,7 @@ class AttachmentsService (
 ) {
     private val logger = LoggerFactory.getLogger(AttachmentsService::class.java)
     private val s3Properties = storageProperties.s3
-    private val maxAttachmentsPerEvent = attachmentsProperties.maxPerDeadline
+    private val maxAttachmentsPerEvent = attachmentsProperties.maxPerEvent
 
     fun createAttachment(
         issuer: User,

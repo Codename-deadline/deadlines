@@ -26,10 +26,10 @@ outbox:
   max-retries: ${OUTBOX_MAX_RETRIES:5}
 
 attachments:
-  max-per-deadline: ${ATTACHMENTS_MAX_PER_DEADLINE:25}
+  max-per-event: ${ATTACHMENTS_MAX_PER_EVENT:25}
 
-deadlines:
-  max-assignees: ${DEADLINES_MAX_ASSIGNEES:10}
+events:
+  max-assignees: ${EVENTS_MAX_ASSIGNEES:10}
 
 storage:
   s3:

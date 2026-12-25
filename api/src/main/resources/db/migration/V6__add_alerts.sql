@@ -1,7 +1,25 @@
 -- Add important-date events and migrate the existing deadline scope in one step.
-ALTER TABLE deadlines
+ALTER TABLE deadlines RENAME TO events;
+ALTER TABLE events
     ADD COLUMN kind varchar(16) NOT NULL DEFAULT 'DEADLINE',
-    ADD CONSTRAINT ck_deadlines_kind CHECK (kind IN ('DEADLINE', 'ALERT'));
+    ADD CONSTRAINT ck_events_kind CHECK (kind IN ('DEADLINE', 'ALERT'));
+ALTER TABLE events RENAME CONSTRAINT pk_deadlines TO pk_events;
+ALTER TABLE events RENAME CONSTRAINT fk_deadlines_thread TO fk_events_thread;
+ALTER TABLE events RENAME CONSTRAINT ck_deadlines_title TO ck_events_title;
+ALTER INDEX ix_deadlines_thread_completion RENAME TO ix_events_thread_completion;
+
+ALTER TABLE deadline_attachments RENAME CONSTRAINT pk_deadline_attachments TO pk_event_attachments;
+ALTER TABLE deadline_attachments RENAME CONSTRAINT uq_deadline_attachments_object_key TO uq_event_attachments_object_key;
+ALTER TABLE deadline_attachments RENAME CONSTRAINT fk_deadline_attachments_user TO fk_event_attachments_user;
+ALTER TABLE deadline_attachments RENAME CONSTRAINT fk_deadline_attachments_deadline TO fk_event_attachments_event;
+ALTER TABLE deadline_attachments RENAME CONSTRAINT ck_deadline_attachments_filename TO ck_event_attachments_filename;
+ALTER TABLE deadline_attachments RENAME CONSTRAINT ck_deadline_attachments_size TO ck_event_attachments_size;
+
+ALTER TABLE deadline_notifications RENAME CONSTRAINT pk_deadline_notifications TO pk_event_notifications;
+ALTER TABLE deadline_notifications RENAME CONSTRAINT fk_deadline_notifications_deadline TO fk_event_notifications_event;
+ALTER TABLE deadline_notifications RENAME CONSTRAINT ck_deadline_notifications_type TO ck_event_notifications_type;
+ALTER TABLE deadline_notifications RENAME CONSTRAINT ck_deadline_notifications_status TO ck_event_notifications_status;
+ALTER INDEX uq_deadline_notifications_pending_type RENAME TO uq_event_notifications_pending_type;
 
 ALTER TABLE user_scopes
     DROP CONSTRAINT ck_user_scopes_scope_type,
@@ -19,7 +37,7 @@ BEGIN
         WHEN 'THR' THEN
             PERFORM 1 FROM threads WHERE id = NEW.scope_id FOR KEY SHARE;
         WHEN 'EVT' THEN
-            PERFORM 1 FROM deadlines WHERE id = NEW.scope_id FOR KEY SHARE;
+            PERFORM 1 FROM events WHERE id = NEW.scope_id FOR KEY SHARE;
         ELSE
             RAISE EXCEPTION USING
                 ERRCODE = '23514',
@@ -53,9 +71,9 @@ ALTER TABLE user_scopes
 ALTER TABLE chat_subscriptions
     ADD CONSTRAINT ck_chat_subscriptions_scope_type CHECK (scope_type IN ('ORG', 'THR', 'EVT'));
 
-DROP TRIGGER trg_deadlines_cleanup_scope_targets ON deadlines;
+DROP TRIGGER trg_deadlines_cleanup_scope_targets ON events;
 CREATE TRIGGER trg_events_cleanup_scope_targets
-AFTER DELETE ON deadlines
+AFTER DELETE ON events
 FOR EACH ROW EXECUTE FUNCTION cleanup_polymorphic_scope_targets('EVT');
 
 ALTER TABLE notification_outbox DROP CONSTRAINT ck_notification_outbox_source;
@@ -71,21 +89,14 @@ ALTER TABLE notification_outbox
 -- Messages already in Kafka are normalized independently by the bot consumers.
 UPDATE notification_outbox
 SET payload = (payload - 'deadline') || jsonb_build_object(
-    'type', CASE payload->>'type'
-        WHEN 'DEADLINE_REMINDER' THEN 'EVENT_REMINDER'
-        WHEN 'DEADLINE_DUE_CHANGED' THEN 'EVENT_DUE_CHANGED'
-        ELSE COALESCE(payload->>'type', CASE source
-            WHEN 'EVT_DUE_CHANGED' THEN 'EVENT_DUE_CHANGED'
-            ELSE 'EVENT_REMINDER'
-        END)
+    'type', CASE source
+        WHEN 'EVT_EXPIRATION' THEN 'EVENT_REMINDER'
+        WHEN 'EVT_DUE_CHANGED' THEN 'EVENT_DUE_CHANGED'
     END,
-    'event', COALESCE(payload->'event', payload->'deadline') || jsonb_build_object(
-        'kind', COALESCE(payload#>'{event,kind}', payload#>'{deadline,kind}', '"DEADLINE"'::jsonb)
-    ),
-    'timeZone', COALESCE(payload->'timeZone', '"Etc/UTC"'::jsonb)
+    'event', (payload->'deadline') || jsonb_build_object('kind', 'DEADLINE')
 )
 WHERE topic = 'private.integration.notifications'
-    AND (payload ? 'event' OR payload ? 'deadline');
+    AND payload ? 'deadline';
 
 DROP VIEW deadline_notification_recipients;
 CREATE VIEW event_notification_recipients AS
@@ -104,7 +115,7 @@ SELECT
     c.language,
     c.time_zone,
     e.kind
-FROM deadlines e
+FROM events e
 JOIN threads t ON t.id = e.thread_id
 JOIN organizations o ON o.id = t.organization_id
 JOIN LATERAL (

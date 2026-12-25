@@ -126,7 +126,7 @@ class NotificationIntegrationTests {
     @Transactional
     fun `alerts retain their kind in reminder and date change payloads`() {
         fixtures()
-        jdbc.update("UPDATE deadlines SET kind = 'ALERT' WHERE id = ?", eventId)
+        jdbc.update("UPDATE events SET kind = 'ALERT' WHERE id = ?", eventId)
         insertReminder()
 
         notificationService.enqueueScheduledReminders(batchSize)
@@ -147,15 +147,15 @@ class NotificationIntegrationTests {
     @Transactional
     fun `completed alerts participate in event completion statistics`() {
         fixtures()
-        jdbc.update("UPDATE deadlines SET is_completed = true WHERE id = ?", eventId)
+        jdbc.update("UPDATE events SET is_completed = true WHERE id = ?", eventId)
         insertEvent(jdbc, eventId + 1, threadId)
         insertEvent(jdbc, eventId + 2, threadId)
-        jdbc.update("UPDATE deadlines SET kind = 'ALERT', is_completed = true WHERE id = ?", eventId + 2)
+        jdbc.update("UPDATE events SET kind = 'ALERT', is_completed = true WHERE id = ?", eventId + 2)
 
         val stats = threadRepository.getThreadStats(listOf(threadId)).single()
         assertEquals(3L, stats.events)
         assertEquals(2L, stats.completedEvents)
-        assertEquals("DEADLINE", jdbc.queryForObject("SELECT kind FROM deadlines WHERE id = ?", String::class.java, eventId))
+        assertEquals("DEADLINE", jdbc.queryForObject("SELECT kind FROM events WHERE id = ?", String::class.java, eventId))
     }
 
     @Test
@@ -256,7 +256,7 @@ class NotificationIntegrationTests {
         transactionTemplate.executeWithoutResult {
             fixtures()
         }
-        val oldDue = jdbc.queryForObject("SELECT due FROM deadlines WHERE id = ?", OffsetDateTime::class.java, eventId)
+        val oldDue = jdbc.queryForObject("SELECT due FROM events WHERE id = ?", OffsetDateTime::class.java, eventId)
 
         try {
             assertThrows<IllegalStateException> {
@@ -273,7 +273,7 @@ class NotificationIntegrationTests {
 
             assertEquals(
                 oldDue,
-                jdbc.queryForObject("SELECT due FROM deadlines WHERE id = ?", OffsetDateTime::class.java, eventId)
+                jdbc.queryForObject("SELECT due FROM events WHERE id = ?", OffsetDateTime::class.java, eventId)
             )
             assertEquals(
                 0,

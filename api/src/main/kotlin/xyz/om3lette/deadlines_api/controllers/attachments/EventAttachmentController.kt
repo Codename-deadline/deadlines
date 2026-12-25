@@ -30,7 +30,7 @@ class EventAttachmentController(
 ) {
     @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @Operation(
-        summary = "Create a event attachment",
+        summary = "Create an event attachment",
         requestBody = OpenApiRequestBody(
             required = true,
             content = [Content(

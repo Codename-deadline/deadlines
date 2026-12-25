@@ -22,11 +22,11 @@ def _format_utc_offset(offset: timedelta) -> str:
 
 def _format_due(value: datetime, time_zone: str) -> str:
     if value.tzinfo is None or value.utcoffset() is None:
-        raise ValueError("Deadline due must be timezone-aware")
+        raise ValueError("Event date must be timezone-aware")
     due = value.astimezone(ZoneInfo(time_zone))
     offset: timedelta | None = due.utcoffset()
     if offset is None:
-        raise ValueError("Deadline due must be timezone-aware")
+        raise ValueError("Event date must be timezone-aware")
 
     return f"{due.strftime('%H:%M %d.%m.%Y')} {_format_utc_offset(offset)}"
 

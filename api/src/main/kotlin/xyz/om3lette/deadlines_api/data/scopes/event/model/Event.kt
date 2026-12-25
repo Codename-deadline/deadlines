@@ -15,7 +15,7 @@ import xyz.om3lette.deadlines_api.data.scopes.thread.model.Thread
 import java.time.Instant
 
 @Entity
-@Table(name = "deadlines")
+@Table(name = "events")
 data class Event(
     @Id
     @SequenceGenerator(name = "deadline_seq", sequenceName = "deadline_sequence", initialValue = 1)

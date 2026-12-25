@@ -76,7 +76,7 @@ object DatabaseObjectBuilder {
     ) {
         jdbc.update(
             """
-            INSERT INTO deadlines (id, thread_id, title, created_at, due, is_completed)
+            INSERT INTO events (id, thread_id, title, created_at, due, is_completed)
             VALUES (?, ?, ?, now(), now() + interval '1 day', ?)
             """.trimIndent(),
             id,

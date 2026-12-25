@@ -19,6 +19,7 @@ import { tFormError } from "@/locales/utils";
 import emitter from "@/plugins/emitter";
 import { useCurrentScopeStore } from "@/stores/CurrentScopeStore";
 import { useLocalizationStore } from "@/stores/LocalizationStore";
+import { getPopoverTrigger } from "@/utils/flags";
 import { parsePositiveRouteId } from "@/utils/route";
 import EventDatePicker from "./EventDatePicker.vue";
 
@@ -83,14 +84,14 @@ const entityName = computed(() => t(presentation.value.nameKey));
             <template #label>
               <span class="flex items-center gap-2">
                 {{ t('scopes.event.entry-type') }}
-              <n-tooltip trigger="hover">
-                <template #trigger>
-                  <button type="button" class="description shrink-0" :aria-label="t(presentation.descriptionKey)">
-                    <CircleHelp :size="18" />
-                  </button>
-                </template>
-                {{ t(presentation.descriptionKey) }}
-              </n-tooltip>
+                <n-tooltip :trigger="getPopoverTrigger()" style="max-width: min(20rem, 60vw)">
+                  <template #trigger>
+                    <button type="button" class="description shrink-0" :aria-label="t(presentation.descriptionKey)">
+                      <CircleHelp :size="18" />
+                    </button>
+                  </template>
+                  {{ t("scopes.event.kind-description.general") }}
+                </n-tooltip>
               </span>
             </template>
             <n-radio-group v-model:value="formModel.kind" name="entry-kind" class="flex! w-full!">

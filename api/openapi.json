@@ -3002,7 +3002,7 @@
             "bearerAuth" : [ ]
           }
         ],
-        "summary" : "Create a event attachment",
+        "summary" : "Create an event attachment",
         "tags" : [
           "Events"
         ]

@@ -547,7 +547,7 @@ export const getCreateAttachmentUrl = (eventId: number) => {
 };
 
 /**
- * @summary Create a event attachment
+ * @summary Create an event attachment
  */
 export const createAttachment = async (
   eventId: number,

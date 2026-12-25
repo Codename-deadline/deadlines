@@ -502,7 +502,8 @@
       },
       "kind-description": {
         "DEADLINE": "A task with a due date.",
-        "ALERT": "An important date with reminders."
+        "ALERT": "An important date with reminders.",
+        "general": "Both types work the same way but use different notification wording. Choose \"Deadline\" for due dates and \"Alert\" for general reminders."
       },
       "alert-date": "Event date"
     },

@@ -493,7 +493,8 @@
               "THR_ADMIN",
               "THR_OWNER",
               "ORG_ADMIN",
-              "ORG_OWNER"
+              "ORG_OWNER",
+              null
             ],
             "type" : [
               "string",
@@ -518,7 +519,8 @@
               "THR_ADMIN",
               "THR_OWNER",
               "ORG_ADMIN",
-              "ORG_OWNER"
+              "ORG_OWNER",
+              null
             ],
             "type" : [
               "string",
@@ -1336,7 +1338,8 @@
           "language" : {
             "enum" : [
               "RU",
-              "EN"
+              "EN",
+              null
             ],
             "type" : [
               "string",
@@ -1581,7 +1584,8 @@
               "THR_ADMIN",
               "THR_OWNER",
               "ORG_ADMIN",
-              "ORG_OWNER"
+              "ORG_OWNER",
+              null
             ],
             "type" : [
               "string",
@@ -1607,7 +1611,8 @@
               "THR_ADMIN",
               "THR_OWNER",
               "ORG_ADMIN",
-              "ORG_OWNER"
+              "ORG_OWNER",
+              null
             ],
             "type" : [
               "string",

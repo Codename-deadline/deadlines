@@ -1,6 +1,5 @@
 package xyz.om3lette.deadlines_api.services.auth
 
-import io.jsonwebtoken.Claims
 import org.springframework.stereotype.Service
 import xyz.om3lette.deadlines_api.configs.properties.UsersProperties
 import xyz.om3lette.deadlines_api.data.jwt.dto.TokenPair
@@ -38,14 +37,14 @@ class AuthSessionService(
     }
 
     fun refreshSession(refreshTokenJwt: String): TokenPair {
-        val claims: Claims = try {
+        val claims: Map<String, Any> = try {
             jwtService.extractAllClaims(refreshTokenJwt)
         } catch (_: Exception) {
             throw StatusCodeException(401, ErrorCode.AUTH_INVALID_CREDENTIALS)
         }
 
-        val username = claims.subject
-        val jti = claims["jti"] as String?
+        val username = claims["sub"] as? String
+        val jti = claims["jti"] as? String
 
         if (username == null || jti == null) {
             throw StatusCodeException(401, ErrorCode.AUTH_INVALID_CREDENTIALS)
@@ -74,18 +73,18 @@ class AuthSessionService(
     }
 
     private fun generateTokenPair(user: User): TokenPair {
-        val accessTokenData = jwtService.generateAccessToken(user)
-        val refreshTokenData = jwtService.generateRefreshToken(user)
+        val [accessToken, _] = jwtService.generateAccessToken(user)
+        val [refreshToken, refreshJti] = jwtService.generateRefreshToken(user)
 
         refreshTokenRepository.save(
             RefreshToken(
                 0,
-                refreshTokenData.second,
-                jwtService.extractExpiration(refreshTokenData.first)!!.toInstant(),
+                refreshJti,
+                jwtService.extractExpiration(refreshToken)!!,
                 false,
                 user
             )
         )
-        return TokenPair(accessTokenData.first, refreshTokenData.first)
+        return TokenPair(accessToken, refreshToken)
     }
 }

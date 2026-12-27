@@ -55,6 +55,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-security")
 	implementation("org.springframework.security:spring-security-crypto")
+    implementation("org.springframework.security:spring-security-oauth2-jose")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-data-redis") {
         // RedisConfig uses Jedis; do not initialize a second client's resources.
@@ -90,10 +91,6 @@ dependencies {
     implementation("org.apache.tika:tika-parser-miscoffice-module:4.3.0")
     implementation("org.apache.tika:tika-parser-pkg-module:4.3.0")
     implementation("org.apache.tika:tika-parser-zip-commons:4.3.0")
-
-    implementation("io.jsonwebtoken:jjwt-api:0.13.0")
-    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
-    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.13.0")
 
 	implementation("org.postgresql:postgresql:42.7.15")
 

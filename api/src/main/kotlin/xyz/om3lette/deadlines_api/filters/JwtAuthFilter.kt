@@ -1,15 +1,13 @@
 package xyz.om3lette.deadlines_api.filters
 
-import io.jsonwebtoken.ExpiredJwtException
-import io.jsonwebtoken.JwtException
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.security.authentication.BadCredentialsException
-import org.springframework.security.authentication.CredentialsExpiredException
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.AuthenticationException
 import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.oauth2.jwt.JwtException
 import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
 import xyz.om3lette.deadlines_api.configs.SecurityConfig
@@ -46,20 +44,19 @@ class JwtAuthFilter(
 
             val claims = try {
                 jwtService.extractAllClaims(jwt)
-            } catch (ex: ExpiredJwtException) {
-                throw CredentialsExpiredException("", ex)
             } catch (ex: JwtException) {
                 throw BadCredentialsException("", ex)
             }
 
-            val username: String? = claims.subject
-            val isRefresh: Boolean = (claims["refresh"] ?: false) as Boolean
+            val username = claims["sub"] as? String
+            val isRefresh = claims["refresh"] ?: false
 
-            if (isRefresh || username == null) {
+            if (isRefresh != false || username == null) {
                 throw BadCredentialsException("")
             }
 
-            val user: User = userRepository.findByUsernameIgnoreCase(username).orElseThrow { BadCredentialsException("") }
+            val user: User =
+                userRepository.findByUsernameIgnoreCase(username).orElseThrow { BadCredentialsException("") }
 
             if (SecurityContextHolder.getContext().authentication == null) {
                 val authToken = UsernamePasswordAuthenticationToken(user, null, user.authorities)

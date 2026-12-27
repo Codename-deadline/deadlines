@@ -1,6 +1,5 @@
 package xyz.om3lette.deadlines_api.services.auth
 
-import io.jsonwebtoken.Claims
 import io.mockk.every
 import io.mockk.junit5.MockKExtension
 import io.mockk.mockk
@@ -26,7 +25,6 @@ import xyz.om3lette.deadlines_api.exceptions.enums.ErrorCode
 import xyz.om3lette.deadlines_api.exceptions.type.StatusCodeException
 import xyz.om3lette.deadlines_api.services.JwtService
 import java.time.Instant
-import java.util.Date
 import java.util.Optional
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -56,10 +54,10 @@ class AuthSessionServiceTest {
         accessToken: String = "access-token",
         refreshToken: String = "refresh-token",
         refreshJti: String = "refresh-jti"
-) {
+    ) {
         every { jwtService.generateAccessToken(user) } returns Pair(accessToken, "access-jti")
         every { jwtService.generateRefreshToken(user) } returns Pair(refreshToken, refreshJti)
-        every { jwtService.extractExpiration(refreshToken) } returns Date.from(Instant.now().plusSeconds(60))
+        every { jwtService.extractExpiration(refreshToken) } returns Instant.now().plusSeconds(60)
     }
 
     @Nested
@@ -71,11 +69,11 @@ class AuthSessionServiceTest {
                 DomainObjectBuilder.refreshToken(user, id = 2)
             )
 
-            val ex = assertThrows<StatusCodeException> { authSessionService.issueSession(user) }
+            (val statusCode, val code) = assertThrows<StatusCodeException> { authSessionService.issueSession(user) }
 
             assertAll(
-                { assertEquals(400, ex.statusCode) },
-                { assertEquals(ErrorCode.AUTH_SESSIONS_LIMIT_EXCEEDED, ex.code) }
+                { assertEquals(400, statusCode) },
+                { assertEquals(ErrorCode.AUTH_SESSIONS_LIMIT_EXCEEDED, code) }
             )
         }
 
@@ -86,11 +84,11 @@ class AuthSessionServiceTest {
             every { refreshTokenRepository.save(capture(savedRefreshToken)) } returnsArgument 0
             stubTokenGeneration(accessToken = "access", refreshToken = "refresh", refreshJti = "jti")
 
-            val result = authSessionService.issueSession(user)
+            (val accessToken, val refreshToken) = authSessionService.issueSession(user)
 
             assertAll(
-                { assertEquals("access", result.accessToken) },
-                { assertEquals("refresh", result.refreshToken) },
+                { assertEquals("access", accessToken) },
+                { assertEquals("refresh", refreshToken) },
                 { assertEquals("jti", savedRefreshToken.captured.jti) },
                 { assertFalse(savedRefreshToken.captured.revoked) },
                 { assertEquals(user, savedRefreshToken.captured.user) }
@@ -102,13 +100,13 @@ class AuthSessionServiceTest {
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
     inner class RefreshSession {
         private val jwt = "valid.jwt"
-        private lateinit var claims: Claims
+        private lateinit var claims: Map<String, Any>
         private lateinit var existingRefreshToken: RefreshToken
 
         @BeforeEach
         fun commonHappyStubs() {
             claims = mockk {
-                every { subject } returns user.username
+                every { this@mockk["sub"] } returns user.username
                 every { this@mockk["jti"] } returns "refresh-jti"
             }
             existingRefreshToken = DomainObjectBuilder.refreshToken(user, jti = "refresh-jti")
@@ -127,18 +125,18 @@ class AuthSessionServiceTest {
         private fun assertInvalidCredentials(stub: () -> Unit) {
             stub()
 
-            val ex = assertThrows<StatusCodeException> { authSessionService.refreshSession(jwt) }
+            (val statusCode, val code) = assertThrows<StatusCodeException> { authSessionService.refreshSession(jwt) }
 
             assertAll(
-                { assertEquals(401, ex.statusCode) },
-                { assertEquals(ErrorCode.AUTH_INVALID_CREDENTIALS, ex.code) }
+                { assertEquals(401, statusCode) },
+                { assertEquals(ErrorCode.AUTH_INVALID_CREDENTIALS, code) }
             )
         }
 
         @ParameterizedTest
         @MethodSource("badClaimsProvider")
         fun `missing subject or jti throws 401`(subject: String?, jti: String?) = assertInvalidCredentials {
-            every { claims.subject } returns subject
+            every { claims["sub"] } returns subject
             every { claims["jti"] } returns jti
         }
 
@@ -169,13 +167,13 @@ class AuthSessionServiceTest {
             every { refreshTokenRepository.save(capture(savedRefreshToken)) } returnsArgument 0
             stubTokenGeneration(accessToken = "new-access", refreshToken = "new-refresh", refreshJti = "new-jti")
 
-            val result = authSessionService.refreshSession(jwt)
+            (val accessToken, val refreshToken) = authSessionService.refreshSession(jwt)
 
             assertAll(
                 { assertTrue(existingRefreshToken.revoked) },
                 { verify { refreshTokenRepository.save(existingRefreshToken) } },
-                { assertEquals("new-access", result.accessToken) },
-                { assertEquals("new-refresh", result.refreshToken) },
+                { assertEquals("new-access", accessToken) },
+                { assertEquals("new-refresh", refreshToken) },
                 { assertEquals("new-jti", savedRefreshToken.captured.jti) }
             )
         }
@@ -184,16 +182,16 @@ class AuthSessionServiceTest {
         fun `refresh succeeds after username changes`() {
             val originalUsername = user.username
             user._username = "renamed-bob"
-            every { claims.subject } returns originalUsername
+            every { claims["sub"] } returns originalUsername
             every { refreshTokenRepository.save(existingRefreshToken) } returns existingRefreshToken
             every { refreshTokenRepository.save(any()) } returnsArgument 0
             stubTokenGeneration(accessToken = "renamed-access", refreshToken = "renamed-refresh")
 
-            val result = authSessionService.refreshSession(jwt)
+            (val accessToken, val refreshToken) = authSessionService.refreshSession(jwt)
 
             assertAll(
-                { assertEquals("renamed-access", result.accessToken) },
-                { assertEquals("renamed-refresh", result.refreshToken) },
+                { assertEquals("renamed-access", accessToken) },
+                { assertEquals("renamed-refresh", refreshToken) },
                 { verify { jwtService.generateAccessToken(user) } },
                 { verify { jwtService.generateRefreshToken(user) } }
             )

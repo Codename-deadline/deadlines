@@ -9,8 +9,7 @@
  * @nullable
  */
 export type DeadlineResponseWithRoleRole =
-  | (typeof DeadlineResponseWithRoleRole)[keyof typeof DeadlineResponseWithRoleRole]
-  | null;
+  (typeof DeadlineResponseWithRoleRole)[keyof typeof DeadlineResponseWithRoleRole] | null;
 
 export const DeadlineResponseWithRoleRole = {
   ORG_MEMBER: "ORG_MEMBER",

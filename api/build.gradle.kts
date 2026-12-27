@@ -2,7 +2,7 @@ plugins {
 	kotlin("jvm") version "2.5.0"
 	kotlin("plugin.spring") version "2.5.0"
     kotlin("plugin.jpa") version "2.5.0"
-	id("org.springframework.boot") version "4.2.0"
+	id("org.springframework.boot") version "4.2.1"
 	id("io.spring.dependency-management") version "1.1.7"
     id("com.google.protobuf") version "0.10.1"
 	id("io.github.ben-manes.versions") version "0.67.0"
@@ -45,7 +45,7 @@ dependencyManagement {
         // GHSA-xxph-c9ww-hj94
         dependency("com.google.guava:guava:33.7.2-jre")
         // GHSA-gwq9-9ffj-mvrv, GHSA-q233-g92q-qxp6, GHSA-xqrx-qh46-34m7
-        dependency("org.xerial.snappy:snappy-java:1.1.10.9")
+        dependency("org.xerial.snappy:snappy-java:1.1.10.13")
     }
 }
 
@@ -61,7 +61,7 @@ dependencies {
         exclude(group = "io.lettuce", module = "lettuce-core")
     }
     implementation("org.springframework.boot:spring-boot-starter-grpc-server")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
 
 	implementation("org.springframework.boot:spring-boot-flyway")
 	implementation("org.flywaydb:flyway-core")
@@ -72,24 +72,24 @@ dependencies {
         exclude(module = "lz4-java")
     }
     // Original package is archived. Community maintained fork.
-    implementation("at.yawk.lz4:lz4-java:1.15.0")
+    implementation("at.yawk.lz4:lz4-java:1.17.0")
 
-    implementation("io.hypersistence:hypersistence-utils-hibernate-73:3.16.0")
+    implementation("io.hypersistence:hypersistence-utils-hibernate-73:3.16.2")
     implementation("tools.jackson.module:jackson-module-kotlin")
 	implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("redis.clients:jedis")
-	implementation(platform("software.amazon.awssdk:bom:2.59.16"))
+	implementation(platform("software.amazon.awssdk:bom:2.61.7"))
 	implementation("software.amazon.awssdk:s3")
 	implementation("software.amazon.awssdk:apache5-client")
-	implementation("org.apache.tika:tika-core:4.2.0")
+	implementation("org.apache.tika:tika-core:4.3.0")
     // Retain container detectors, without initializing all parsers.
-    implementation("org.apache.tika:tika-parser-apple-module:4.2.0")
-    implementation("org.apache.tika:tika-parser-audiovideo-module:4.2.0")
-    implementation("org.apache.tika:tika-parser-image-module:4.2.0")
-    implementation("org.apache.tika:tika-parser-microsoft-module:4.2.0")
-    implementation("org.apache.tika:tika-parser-miscoffice-module:4.2.0")
-    implementation("org.apache.tika:tika-parser-pkg-module:4.2.0")
-    implementation("org.apache.tika:tika-parser-zip-commons:4.2.0")
+    implementation("org.apache.tika:tika-parser-apple-module:4.3.0")
+    implementation("org.apache.tika:tika-parser-audiovideo-module:4.3.0")
+    implementation("org.apache.tika:tika-parser-image-module:4.3.0")
+    implementation("org.apache.tika:tika-parser-microsoft-module:4.3.0")
+    implementation("org.apache.tika:tika-parser-miscoffice-module:4.3.0")
+    implementation("org.apache.tika:tika-parser-pkg-module:4.3.0")
+    implementation("org.apache.tika:tika-parser-zip-commons:4.3.0")
 
     implementation("io.jsonwebtoken:jjwt-api:0.13.0")
     runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")

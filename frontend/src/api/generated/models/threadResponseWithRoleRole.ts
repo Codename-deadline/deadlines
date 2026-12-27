@@ -9,8 +9,7 @@
  * @nullable
  */
 export type ThreadResponseWithRoleRole =
-  | (typeof ThreadResponseWithRoleRole)[keyof typeof ThreadResponseWithRoleRole]
-  | null;
+  (typeof ThreadResponseWithRoleRole)[keyof typeof ThreadResponseWithRoleRole] | null;
 
 export const ThreadResponseWithRoleRole = {
   ORG_MEMBER: "ORG_MEMBER",

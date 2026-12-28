@@ -9,8 +9,7 @@
  * @nullable
  */
 export type EventResponseWithRoleGlobalRole =
-  | (typeof EventResponseWithRoleGlobalRole)[keyof typeof EventResponseWithRoleGlobalRole]
-  | null;
+  (typeof EventResponseWithRoleGlobalRole)[keyof typeof EventResponseWithRoleGlobalRole] | null;
 
 export const EventResponseWithRoleGlobalRole = {
   ORG_MEMBER: "ORG_MEMBER",

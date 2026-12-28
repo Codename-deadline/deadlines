@@ -1,3 +1,4 @@
+import { Temporal } from "temporal-polyfill";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { toCreateEventRequest, toEvent } from "@/api/adapters/event";
 import { EVENT_PRESENTATIONS } from "@/domain/events";
@@ -5,7 +6,13 @@ import { computeEventState } from "@/utils/state";
 import { event } from "./fixtures";
 
 describe("important dates", () => {
-  const now = Date.UTC(2026, 10, 24, 12);
+  const now = Temporal.ZonedDateTime.from({
+    year: 2026,
+    month: 11,
+    day: 24,
+    hour: 12,
+    timeZone: "UTC",
+  }).epochMilliseconds;
 
   beforeEach(() => {
     vi.useFakeTimers();

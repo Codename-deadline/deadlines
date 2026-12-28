@@ -2,6 +2,7 @@
 import { CircleHelp } from "@lucide/vue";
 import { ArrowLeft, ArrowRight } from "@vicons/fa";
 import { type FormInst, type FormRules, NButton, NForm, NFormItem, NIcon, NInput, NRadioButton, NRadioGroup, NTooltip } from "naive-ui";
+import { Temporal } from "temporal-polyfill";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
@@ -12,7 +13,7 @@ import Step from "@/components/home/common/stepper/Step.vue";
 import { useEventMutations } from "@/composables/events/useEventMutations";
 import { useEntityCreate } from "@/composables/shared/useEntityCreate";
 import { DEFAULT_EVENT_INVITATION_ROLE } from "@/constants/defaults";
-import { MIN_EVENT_DURATION_MS } from "@/constants/forms";
+import { MIN_EVENT_DURATION } from "@/constants/forms";
 import { HOUR_MS, MINUTE_MS } from "@/constants/time";
 import { EVENT_PRESENTATIONS, type EventKind } from "@/domain/events";
 import { tFormError } from "@/locales/utils";
@@ -45,8 +46,8 @@ const extraFormRules: FormRules = {
   due: [
     { required: true, type: "number", renderMessage: () => tFormError(t, "due-date"), trigger: ["input", "blur"] },
     {
-      validator: (_, value: number | null) => value !== null && value >= Date.now() + MIN_EVENT_DURATION_MS,
-      renderMessage: () => t("scopes.event.date-picker.minimum", { minutes: MIN_EVENT_DURATION_MS / 60000 }),
+      validator: (_, value: number | null) => value !== null && value >= Temporal.Now.instant().add(MIN_EVENT_DURATION).epochMilliseconds,
+      renderMessage: () => t("scopes.event.date-picker.minimum", { minutes: MIN_EVENT_DURATION.minutes }),
       trigger: ["change", "blur"],
     },
   ],
@@ -55,7 +56,7 @@ const extraFormRules: FormRules = {
 const { create } = useEventMutations(thrId);
 const { formModel, formRules, invitationFormModel, validateFormData, handleCreation } = useEntityCreate<EventFormModel>({
   formRef,
-  initialFormModel: { kind: "DEADLINE", title: "", description: "", due: Math.ceil((Date.now() + HOUR_MS) / MINUTE_MS) * MINUTE_MS },
+  initialFormModel: { kind: "DEADLINE", title: "", description: "", due: Math.ceil((Temporal.Now.instant().epochMilliseconds + HOUR_MS) / MINUTE_MS) * MINUTE_MS },
   extraFormRules,
   isLoading: create.isLoading,
   create: (model, invitations) => {

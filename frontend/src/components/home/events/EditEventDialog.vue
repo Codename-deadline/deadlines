@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { type FormInst, type FormRules, NButton, NForm, NFormItem, NInput, NPopconfirm, NSwitch, NTabPane, useMessage } from "naive-ui";
+import { Temporal } from "temporal-polyfill";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -16,8 +17,7 @@ import { useEntityEdit } from "@/composables/shared/useEntityEdit";
 import { useMemberPagination } from "@/composables/shared/useMemberPagination";
 import { useRequestError } from "@/composables/shared/useRequestError";
 import { useThread } from "@/composables/threads/useThreads";
-import { MIN_EVENT_DURATION_MS } from "@/constants/forms";
-import { MINUTE_MS } from "@/constants/time";
+import { MIN_EVENT_DURATION } from "@/constants/forms";
 import { EVENT_PRESENTATIONS } from "@/domain/events";
 import { tEntityActionConfirmation, tEntityToastAction, tFormError } from "@/locales/utils";
 import emitter from "@/plugins/emitter";
@@ -55,8 +55,8 @@ const { patchFormModel, patchFormRules, handlePatch } = useEntityEdit({
     due: [
       { required: true, type: "number", renderMessage: () => tFormError(t, "due-date"), trigger: ["input", "blur"] },
       {
-        validator: (_, value: number | null) => value === event.value.due || (value !== null && value >= Date.now() + MIN_EVENT_DURATION_MS),
-        renderMessage: () => t("scopes.event.date-picker.minimum", { minutes: MIN_EVENT_DURATION_MS / MINUTE_MS }),
+        validator: (_, value: number | null) => value === event.value.due || (value !== null && value >= Temporal.Now.instant().add(MIN_EVENT_DURATION).epochMilliseconds),
+        renderMessage: () => t("scopes.event.date-picker.minimum", { minutes: MIN_EVENT_DURATION.minutes }),
         trigger: ["change", "blur"],
       },
     ],

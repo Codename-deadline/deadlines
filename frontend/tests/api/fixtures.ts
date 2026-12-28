@@ -1,3 +1,4 @@
+import { Temporal } from "temporal-polyfill";
 import type {
   AttachmentResponse,
   EventResponseWithRole,
@@ -8,7 +9,16 @@ import type {
 } from "@/api/generated/models";
 
 export const instant = "2026-06-01T12:34:56.123Z";
-export const timestamp = Date.UTC(2026, 5, 1, 12, 34, 56, 123);
+export const timestamp = Temporal.ZonedDateTime.from({
+  year: 2026,
+  month: 6,
+  day: 1,
+  hour: 12,
+  minute: 34,
+  second: 56,
+  millisecond: 123,
+  timeZone: "UTC",
+}).epochMilliseconds;
 
 export function organization(fields: Partial<OrganizationResponse> = {}): OrganizationResponse {
   return {

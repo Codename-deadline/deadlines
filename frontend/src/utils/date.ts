@@ -49,7 +49,7 @@ export function formatInstant(ms: number, locale: string, timeZone: string): Sho
 export const msToReadable = formatInstant;
 
 export function getRelativeTimeString(ms: number, locale: string): string {
-  const now = Date.now();
+  const now = Temporal.Now.instant().epochMilliseconds;
   const diffMs = now - ms;
 
   if (diffMs < 0) return "";

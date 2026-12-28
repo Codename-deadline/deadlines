@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// biome-ignore lint/style/useVueMultiWordComponentNames: Vue router naming convention.
 import { NTabPane, NTabs } from "naive-ui";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// biome-ignore lint/style/useVueMultiWordComponentNames: Vue router naming convention.
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import AuthForm from "@/components/auth/AuthForm.vue";
@@ -33,7 +34,7 @@ const route = useRoute();
 const router = useRouter();
 const { user } = useCurrentUser();
 if (route.path.includes("auth") && user.value) {
-  router.push({ path: "/" });
+  router.push({ name: "/" });
 }
 </script>
 

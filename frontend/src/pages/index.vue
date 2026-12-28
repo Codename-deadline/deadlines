@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// biome-ignore lint/style/useVueMultiWordComponentNames: Vue router naming convention.
 import { useRouter } from "vue-router";
 import type { OrganizationListModel } from "@/api/adapters/organization";
 import PageLayout from "@/components/home/common/PageLayout.vue";
@@ -10,7 +11,7 @@ import { useOrganizations } from "@/composables/organizations/useOrganizations";
 const router = useRouter();
 const { items, isLoading, error, hasNextPage, loadMore, retry } = useOrganizations();
 const onCardClick = (organization: OrganizationListModel) => {
-  router.push({ path: "/threads", query: { orgId: organization.id } });
+  router.push({ name: "/threads/", query: { orgId: organization.id } });
 };
 </script>
 

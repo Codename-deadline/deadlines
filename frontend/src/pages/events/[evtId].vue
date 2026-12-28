@@ -27,7 +27,9 @@ const route = useRoute();
 const displayError = useRequestError();
 const tokens = useTokenStore();
 
-const eventId = computed(() => parsePositiveRouteId(route.query.evtId) ?? 0);
+// TODO: Replace with param parsers if/when it is stabilized
+// https://router.vuejs.org/experimental/param-parsers.html
+const eventId = computed(() => parsePositiveRouteId(route.params.evtId) ?? 0);
 const detail = useEvent(eventId);
 const event = detail.event;
 const { pagination, page: assigneePage, pageSize: assigneePageSize, clampPage } = useMemberPagination(eventId);
@@ -103,10 +105,10 @@ const handleAttachmentFile = async (attachment: AttachmentModel, disposition: "a
     landscape-mobile:ml-16
   ">
     <div class="w-9/10 sm:w-5/6 xl:w-2/3">
-      <sub-header fallback="Events" :fallback-is-name="true">
+      <sub-header :fallback="{ name: '/events/' }">
         <n-button v-if="event?.permissions.update" role="button" text @click="isEditingEvent = true">
           <template #icon>
-            <n-icon><cog /></n-icon>
+            <n-icon><Cog /></n-icon>
           </template>
         </n-button>
       </sub-header>

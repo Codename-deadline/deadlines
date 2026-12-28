@@ -6,7 +6,7 @@ import { useI18n } from "vue-i18n";
 import { usePendingInvitationCount } from "@/composables/invitations/useInvitations";
 import type { MainSection } from "@/types/navigation";
 
-const props = defineProps<{
+defineProps<{
   section: MainSection;
   textSelector: string;
   icon: Component;

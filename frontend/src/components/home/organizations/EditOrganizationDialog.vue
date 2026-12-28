@@ -92,7 +92,7 @@ const handleDelete = async () => {
       (wasCurrentScope && !scope.organizationId)
       || router.currentRoute.value.query.orgId === String(props.entity.id)
     ) {
-      await router.push({ path: "/" });
+      await router.push({ name: "/" });
     }
   } catch (error) {
     displayError(error);

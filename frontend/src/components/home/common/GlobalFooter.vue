@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useRoute, useRouter } from "vue-router";
+import { computed } from "vue";
+import { type RouteMap, useRoute, useRouter } from "vue-router";
 import NavBar from "@/components/home/common/NavBar.vue";
 import { useCurrentScopeStore } from "@/stores/CurrentScopeStore";
 import type { MainSection } from "@/types/navigation";
@@ -7,6 +8,27 @@ import type { MainSection } from "@/types/navigation";
 const route = useRoute();
 const router = useRouter();
 const currentScopeStore = useCurrentScopeStore();
+
+const sectionRoutes = {
+  organizations: "/",
+  threads: "/threads/",
+  events: "/events/",
+  invitations: "/invitations/",
+} as const satisfies Record<MainSection, keyof RouteMap>;
+
+const defaultSection = computed<MainSection>(() => {
+  switch (route.name) {
+    case sectionRoutes.threads:
+      return "threads";
+    case sectionRoutes.events:
+    case "/events/[evtId]":
+      return "events";
+    case sectionRoutes.invitations:
+      return "invitations";
+    default:
+      return "organizations";
+  }
+});
 
 const redirectToSection = (section: MainSection) => {
   // Invalidate current context
@@ -21,8 +43,8 @@ const redirectToSection = (section: MainSection) => {
     default:
       break;
   }
-  
-  router.push({ path: `/${section}` });
+
+  router.push({ name: sectionRoutes[section] });
 };
 </script>
 
@@ -31,6 +53,6 @@ const redirectToSection = (section: MainSection) => {
     w-screen fixed bottom-0 z-40
     landscape-mobile:bottom-auto landscape-mobile:right-0 landscape-mobile:w-fit landscape-mobile:h-screen
   ">
-    <nav-bar :default-section="route.path.split('/')[1] as MainSection" @section-selected="redirectToSection"/>
+    <nav-bar :default-section="defaultSection" @section-selected="redirectToSection"/>
   </div>
 </template>

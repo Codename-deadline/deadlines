@@ -63,9 +63,9 @@ const resolveEvent = async (eventId: number) => {
 };
 
 const resolveScopeByRoute = async <T>(
-  queryId: LocationQueryValue | LocationQueryValue[], resolver: (id: number) => Promise<T>, generation: number, scopeMapper: (scope: T) => ScopeHierarchy
+  routeId: LocationQueryValue | LocationQueryValue[], resolver: (id: number) => Promise<T>, generation: number, scopeMapper: (scope: T) => ScopeHierarchy
 ): Promise<boolean> => {
-  const entityId = parsePositiveRouteId(queryId);
+  const entityId = parsePositiveRouteId(routeId);
   if (!entityId) return false;
 
   const session = tokens.sessionSignal();
@@ -86,19 +86,19 @@ watch(
     let resolved: boolean = false;
 
     switch (route.name) {
-      case "Threads":
+      case "/threads/":
         resolved = await resolveScopeByRoute(route.query.orgId, resolveOrganization, generation, (organization) => {
           return { organization, thread: null, event: null }
         })
         break;
-      case "Events": {
+      case "/events/": {
         resolved = await resolveScopeByRoute(route.query.thrId, resolveThread, generation, (scope) => {
           return { ...scope, event: null } as ScopeHierarchy
         })
         break;
       }
-      case "Event": {
-        resolved = await resolveScopeByRoute(route.query.evtId, resolveEvent, generation, (scope) => {
+      case "/events/[evtId]": {
+        resolved = await resolveScopeByRoute(route.params.evtId, resolveEvent, generation, (scope) => {
           return scope as ScopeHierarchy
         })
         break;

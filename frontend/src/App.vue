@@ -57,14 +57,14 @@ const router = useRouter();
 const canShowRoute = computed(
   () => Boolean(tokenStore.accessToken || tokenStore.refreshToken)
     || route.path.startsWith("/auth")
-    || SEMI_PUBLIC_ROUTES.includes(String(route.name)),
+    || SEMI_PUBLIC_ROUTES.includes(route.name),
 );
 watch(canShowRoute, (allowed) => {
-  if (!allowed) void router.replace({ path: "/auth" });
+  if (!allowed) router.replace({ name: "/auth/" });
 }, { immediate: true });
 
 if (route.path.includes("auth") && user.value) {
-  router.push({ path: "/" });
+  router.push({ name: "/" });
 }
 
 </script>

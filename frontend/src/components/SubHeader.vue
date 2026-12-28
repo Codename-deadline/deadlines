@@ -1,26 +1,22 @@
 <script setup lang="ts">
 import { ArrowLeft } from '@vicons/fa';
 import { NButton, NIcon } from 'naive-ui';
-import { useRouter } from 'vue-router';
+import { type RouteLocationRaw, useRouter } from 'vue-router';
 
 const props = defineProps<{
-  routeTo?: string;
-  isName?: boolean;
-  fallback?: string;
-  fallbackIsName?: boolean;
+  routeTo?: RouteLocationRaw;
+  fallback?: RouteLocationRaw;
 }>();
 const router = useRouter();
 
 const redirect = () => {
   if (props.routeTo !== undefined) {
-    return router.push(props.isName ? { name: props.routeTo } : { path: props.routeTo });
+    return router.push(props.routeTo);
   }
 
   // Web history records an in-app predecessor, while direct visits have none.
   if (props.fallback !== undefined && !router.options.history.state.back) {
-    return router.replace(
-      props.fallbackIsName ? { name: props.fallback } : { path: props.fallback },
-    );
+    return router.replace(props.fallback);
   }
 
   router.back();

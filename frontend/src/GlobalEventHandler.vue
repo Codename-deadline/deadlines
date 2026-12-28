@@ -20,7 +20,7 @@ const { resolveOutdatedMetadata } = useMetadataResolver();
 
 const notification = useNotification();
 const router = useRouter();
-const isSemiPublicRoute = () => SEMI_PUBLIC_ROUTES.includes(String(router.currentRoute.value.name));
+const isSemiPublicRoute = () => SEMI_PUBLIC_ROUTES.includes(router.currentRoute.value.name);
 
 const displayCriticalError = (errorSelector: string) => {
   notification.error({
@@ -37,7 +37,7 @@ watch(userError, (error) => {
 const fetchUser = async () => {
   if (!tokenStore.accessToken && !tokenStore.refreshToken) {
     if (isSemiPublicRoute()) return;
-    router.push({ path: "/auth" });
+    router.push({ name: "/auth/" });
     return;
   }
 
@@ -47,12 +47,12 @@ const handleSignUpCompleted = async () => {
   const session = tokenStore.sessionSignal();
   await fetchUser();
   if (!session.aborted && user.value) {
-    router.push({ path: "/" });
+    router.push({ name: "/" });
   }
 };
 const handleSignOut = () => {
   tokenStore.$reset();
-  router.push({ path: "/auth" });
+  router.push({ name: "/auth/" });
 };
 emitter.on("signUpCompleted", handleSignUpCompleted);
 emitter.on("signOut", handleSignOut);
@@ -76,7 +76,7 @@ const handleRefreshFailure = () => {
     return;
   }
   if (isSemiPublicRoute()) return;
-  router.push({ path: "/auth" });
+  router.push({ name: "/auth/" });
 };
 emitter.on("failedToRefreshToken", handleRefreshFailure);
 </script>

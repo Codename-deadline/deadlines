@@ -78,7 +78,7 @@ const handleDelete = async () => {
 
   const route = router.currentRoute.value;
   // scope's event id cannot be trusted, as it loades asynchronously and might be null (not yet loaded)
-  const wasSelected = route.name === "Event" && parsePositiveRouteId(route.query.evtId) === props.entity.id;
+  const wasSelected = route.name === "/events/[evtId]" && parsePositiveRouteId(route.params.evtId) === props.entity.id;
   const path = route.fullPath;
 
   try {
@@ -87,7 +87,7 @@ const handleDelete = async () => {
     message.success(tEntityToastAction(t, entityName.value, "deleted"));
 
     if (wasSelected && router.currentRoute.value.fullPath === path) {
-      await router.push({ path: "/events", query: { thrId: props.entity.threadId } });
+      await router.push({ name: "/events/", query: { thrId: props.entity.threadId } });
     }
   } catch (error) {
     displayError(error);

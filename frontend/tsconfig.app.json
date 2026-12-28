@@ -1,6 +1,7 @@
 {
   "extends": "@vue/tsconfig/tsconfig.json",
   "compilerOptions": {
+    "rootDir": ".",
     "paths": {
       "@/*": ["./src/*"],
     },
@@ -22,5 +23,16 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "src/main.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "src/main.ts",
+    "./typed-router.d.ts",
+  ],
+  "vueCompilerOptions": {
+    "plugins": [
+      "vue-router/volar/sfc-route-blocks",
+      "vue-router/volar/sfc-typed-router",
+    ],
+  },
 }

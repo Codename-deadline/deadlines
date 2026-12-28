@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// biome-ignore lint/style/useVueMultiWordComponentNames: Vue router naming convention.
 import { Key, Link as LinkIcon, SignOutAlt, TrashAlt } from '@vicons/fa';
 import { NAlert, NAvatar, NButton, NCard, NIcon, NPopconfirm, NSpin, useMessage } from 'naive-ui';
 import { computed, ref, watch } from 'vue';

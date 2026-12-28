@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// biome-ignore lint/style/useVueMultiWordComponentNames: Vue router naming convention.
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { EventModel } from "@/api/adapters/event";
@@ -25,7 +26,7 @@ const showCreateEventButton = computed(() =>
 );
 
 const onCardClick = (event: EventModel) => {
-  router.push({ path: "/event", query: { evtId: event.id } });
+  router.push({ name: "/events/[evtId]", params: { evtId: event.id } });
 };
 </script>
 

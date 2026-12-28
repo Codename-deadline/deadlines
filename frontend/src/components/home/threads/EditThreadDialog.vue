@@ -98,7 +98,7 @@ const handleDelete = async () => {
     message.success(tEntityToastActionByScope(t, "thread", "deleted"));
 
     if (wasCurrentScope && router.currentRoute.value.fullPath === path) {
-      await router.push({ path: "/threads", query: { orgId: props.entity.organizationId } });
+      await router.push({ name: "/threads/", query: { orgId: props.entity.organizationId } });
     }
   } catch (error) {
     displayError(error);

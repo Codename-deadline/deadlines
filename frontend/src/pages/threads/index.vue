@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// biome-ignore lint/style/useVueMultiWordComponentNames: Vue router naming convention.
 import { computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { ThreadWithRoleModel } from "@/api/adapters/thread";
@@ -21,8 +22,8 @@ const organizationThreads = useOrganizationThreads(orgId);
 const threads = computed(() => showAssignedThreads.value ? assignedThreads : organizationThreads);
 
 watch([orgId, showAssignedThreads], ([id, assigned]) => {
-  if (route.name === "Threads" && !assigned && id <= 0) {
-    void router.replace("/organizations");
+  if (route.name === "/threads/" && !assigned && id <= 0) {
+    router.replace({ name: "/" });
   }
 }, { immediate: true });
 
@@ -33,7 +34,7 @@ const showCreateThreadButton = computed(() => Boolean(
 ));
 
 const onCardClick = (thread: ThreadWithRoleModel) => {
-  router.push({ path: "/events", query: { thrId: thread.id } });
+  router.push({ name: "/events/", query: { thrId: thread.id } });
 };
 </script>
 

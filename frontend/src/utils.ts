@@ -6,9 +6,11 @@ import type { ScopeType } from "@/types/scope";
 
 export const redirectToOTP = (router: Router, otpId: string, authMethod: AuthMethod) => {
   router.push({
-    path: "/auth/otp",
+    name: "/auth/otp/[otpId]",
+    params: {
+      otpId,
+    },
     query: {
-      id: otpId,
       method: authMethod,
     },
   });

@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends {id: number}">
-import { useWindowSize } from "@vueuse/core";
+import { useMediaQuery, useWindowSize } from "@vueuse/core";
 import type { Component } from "vue";
 import { computed, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -41,9 +41,11 @@ const props = withDefaults(
 );
 const { t } = useI18n();
 const { width } = useWindowSize();
+const isLandscapeMobile = useMediaQuery("(orientation: landscape) and (height < 40rem) and (width < 64rem)");
 // These values are linked to the CSS below
 // grid grid-cols-1... needs to be adjusted on change
 const itemsPerRow = computed<number>(() => {
+  if (isLandscapeMobile.value) return 1;
   if (width.value >= 1280) return 3;
   if (width.value >= 640) return 2;
   return 1;
@@ -93,20 +95,20 @@ const showSkeleton = computed(() => props.loading && props.items.length === 0);
 <template>
   <centered-page-layout>
     <div class="
-      mt-4 sm:mt-8 layout-dynamic-padding
-      landscape-mobile:w-8/10
+      landscape-mobile:flex landscape-mobile:h-full landscape-mobile:min-h-0 landscape-mobile:flex-col
     ">
       <section-header
         :title="t(`scopes.${scopeType}.header`)"
         :description="t(`scopes.${scopeType}.description`)"
         :button-label="showCreateButton ? t('actions.create') : undefined"
         @action="openCreate"
+        class="shrink-0"
       />
       <div class="
         mt-6 grid
-        landscape-mobile:mb-4 landscape-mobile:h-[90vh]
+        landscape-mobile:mt-3 landscape-mobile:flex-1 landscape-mobile:min-h-0 landscape-mobile:grid-rows-[minmax(0,1fr)] landscape-mobile:overflow-hidden
       ">
-        <div v-bind="containerProps" class="overflow-y-auto h-full pb-14 col-start-1 row-start-1">
+        <div v-bind="containerProps" class="overflow-y-auto h-full pb-14 col-start-1 row-start-1 landscape-mobile:pb-0">
           <div v-bind="wrapperProps" class="space-y-4">
             <div
               class="

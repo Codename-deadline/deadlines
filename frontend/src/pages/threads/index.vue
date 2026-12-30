@@ -33,7 +33,7 @@ const showCreateThreadButton = computed(() => Boolean(
 ));
 
 const onCardClick = (thread: ThreadWithRoleModel) => {
-  router.push({ name: "thread-overview", params: { thrId: thread.id } });
+  router.push({ name: "/events/", query: { thrId: thread.id } });
 };
 </script>
 

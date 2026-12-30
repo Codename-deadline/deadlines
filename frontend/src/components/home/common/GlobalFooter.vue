@@ -57,7 +57,7 @@ const redirectToSection = (section: MainSection) => {
 <template>
   <div class="
     w-screen fixed bottom-0 z-40
-    landscape-mobile:bottom-auto landscape-mobile:right-0 landscape-mobile:w-fit landscape-mobile:h-screen
+    landscape-mobile:bottom-auto landscape-mobile:right-0 landscape-mobile:w-fit landscape-mobile:h-dvh
   ">
     <nav-bar :default-section="defaultSection" @section-selected="redirectToSection"/>
   </div>

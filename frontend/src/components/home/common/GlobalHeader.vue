@@ -21,12 +21,12 @@ Object.values(Language).forEach((languageUpperCase: string) => {
 <template>
   <header class="
     w-full border-b border-border-default bg-surface layout-dynamic-padding
-    landscape-mobile:w-fit landscape-mobile:h-screen landscape-mobile:border-r landscape-mobile:border-b-0
+    landscape-mobile:flex landscape-mobile:w-fit landscape-mobile:h-dvh landscape-mobile:px-0 landscape-mobile:border-r landscape-mobile:border-b-0
     landscape-mobile:fixed landscape-mobile:top-0 landscape-mobile:left-0
   ">
     <div class="
       flex justify-between py-4
-      landscape-mobile:flex-col-reverse landscape-mobile:h-screen
+      landscape-mobile:flex-col-reverse landscape-mobile:h-full landscape-mobile:px-3 landscape-mobile:shrink-0
     ">
       <router-link to="/">
         <h1 class="

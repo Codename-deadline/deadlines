@@ -5,7 +5,6 @@ import { computed, provide, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import QueryError from '@/components/home/common/QueryError.vue';
-import SubHeader from '@/components/SubHeader.vue';
 import ScopePageLayout, { type EntityPageTab } from '@/components/scopes/layout/ScopePageLayout.vue';
 import { useEvent } from '@/composables/events/useEvents';
 import { EVENT_KEY } from '@/constants/providerKeys';
@@ -53,7 +52,7 @@ const tabs = computed(() => [
 
 <template>
   <scope-page-layout :tabs="tabs">
-    <SubHeader :fallback="{ name: '/events/' }" class="mb-4" />
+    <!-- TODO: Rethink behavior <SubHeader :fallback="{ name: '/events/' }" class="mb-4" /> -->
     <QueryError :error="error" :loading="isLoading" @retry="refetch()" />
     <router-view v-if="event" :key="event.id" />
     <div v-else-if="isLoading" class="flex justify-center py-10">

@@ -73,7 +73,7 @@ const submitSignInForm = () => {
     description-selector="auth.sign-in.description"
   >
     <n-form ref="signInFormRef" :model="signInData" :rules="signInFormRules">
-      <div class="landscape-mobile:flex gap-6">
+      <div class="gap-6 landscape-mobile:flex">
         <n-form-item class="flex-1" :label="t('auth.sign-in.fields.identifier.telegram')" path="identifier">
           <n-input v-model:value="signInData.identifier" :placeholder="t('auth.sign-in.fields.identifier.placeholder')"/>
         </n-form-item>

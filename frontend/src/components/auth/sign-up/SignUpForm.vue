@@ -85,7 +85,7 @@ const submitSignUpForm = () => {
     description-selector="auth.sign-up.description"
   >
     <n-form ref="signUpFormRef" :model="signUpFormData" :rules="signUpFormRules">
-      <div class="landscape-mobile:flex gap-6">
+      <div class="gap-6 landscape-mobile:flex">
         <div class="flex-1">
           <n-form-item :label="t(`auth.sign-up.fields.identifier.${authMethod.toLowerCase()}`)" path="identifier">
             <n-input v-model:value="signUpFormData.identifier" :placeholder="t('auth.sign-up.fields.identifier.placeholder')"/>

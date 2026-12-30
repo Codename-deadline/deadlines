@@ -19,13 +19,15 @@ const { t } = useI18n();
 <template>
   <n-card class="card">
     <section class="flex items-center gap-3">
-      <n-icon-wrapper class="shrink-0" :size="48" :border-radius="16">
-        <ListTodo :size="24" />
-      </n-icon-wrapper>
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-3">
-          <h1 class="break-words">{{ entity.title }}</h1>
-          <RoleTag scope-type="thread" :scope-role="entity.role" />
+      <div class="hidden shrink-0 sm:block">
+        <n-icon-wrapper :size="48" :border-radius="16">
+          <ListTodo :size="24" />
+        </n-icon-wrapper>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 class="min-w-0 max-w-full wrap-anywhere text-2xl sm:text-[2rem]">{{ entity.title }}</h1>
+          <RoleTag class="shrink-0" scope-type="thread" :scope-role="entity.role" />
         </div>
         <BulletList>
           <ScopeHierarchy :scope-id="entity.id"/>

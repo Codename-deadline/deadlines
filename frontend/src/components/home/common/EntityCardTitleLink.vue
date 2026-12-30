@@ -30,7 +30,7 @@ switch (props.scopeType) {
 </script>
 
 <template>
-  <router-link :to="routerLinkParams" @click.stop="">
-    <h3 class="overflow-x-auto whitespace-nowrap underline">{{ title }}</h3>
-  </router-link>
+  <h3 class="overflow-x-auto whitespace-nowrap underline shrink">
+    <router-link :to="routerLinkParams" @click.stop="">{{ title }}</router-link>
+  </h3>
 </template>

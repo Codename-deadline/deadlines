@@ -52,15 +52,15 @@ const presentation = computed(() => EVENT_PRESENTATIONS[props.event.kind]);
       />
     </header>
     <n-divider/>
-    <div class="w-full grid grid-cols-1 gap-3 sm:gap-0 sm:grid-cols-[1fr_1fr]">
+    <div class="w-full grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] landscape-mobile:grid-cols-1">
       <div
-        class="description flex items-center space-x-2"
+        class="description flex min-w-0 items-center gap-2"
         :class="{ 'text-status-error/80 font-bold': state === 'overdue' }"
       >
-        <NIcon :size="18">
+        <NIcon class="shrink-0" :size="18">
           <Calendar/>
         </NIcon>
-        <span class="flex space-x-1 font-medium">
+        <span class="flex min-w-0 flex-wrap gap-x-1 font-medium wrap-anywhere">
           <span>{{ t(presentation.dueLabelKey) }}</span>
           <short-long-time-display
             :time="event.due"

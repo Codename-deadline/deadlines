@@ -7,14 +7,16 @@ const Content = () => {
   const children = (slots.default?.() ?? [])
     .filter(node => node.type !== Comment);
 
-  return children.flatMap((child, i) =>
-    i === 0 ? [child] : [h("span", "•"), child]
-  );
+  return children.map((child, index) => h(
+    "li",
+    { class: "flex min-w-0 max-w-full items-center gap-1.5" },
+    index === 0 ? [child] : [h("span", { class: "shrink-0", "aria-hidden": "true" }, "•"), child],
+  ));
 };
 </script>
 
 <template>
-  <div class="flex gap-1.5 text-muted">
+  <ul class="flex flex-wrap gap-x-1.5 gap-y-1 text-muted">
     <Content />
-  </div>
+  </ul>
 </template>

@@ -5,7 +5,6 @@ import { useRoute, useRouter } from "vue-router";
 import type { ThreadWithRoleModel } from "@/api/adapters/thread";
 import PageLayout from "@/components/home/common/PageLayout.vue";
 import CreateThreadDialog from "@/components/home/threads/CreateThreadDialog.vue";
-import EditThreadDialog from "@/components/home/threads/EditThreadDialog.vue";
 import ThreadCard from "@/components/home/threads/ThreadCard.vue";
 import { useOrganizationThreads, useUserAssignedThreads } from "@/composables/threads/useThreads";
 import { useCurrentScopeStore } from "@/stores/CurrentScopeStore";
@@ -34,7 +33,7 @@ const showCreateThreadButton = computed(() => Boolean(
 ));
 
 const onCardClick = (thread: ThreadWithRoleModel) => {
-  router.push({ name: "/events/", query: { thrId: thread.id } });
+  router.push({ name: "thread-overview", params: { thrId: thread.id } });
 };
 </script>
 
@@ -45,7 +44,6 @@ const onCardClick = (thread: ThreadWithRoleModel) => {
     :items="threads.items.value" :loading="threads.isLoading.value" :error="threads.error.value"
     :has-more="threads.hasNextPage.value" :load-more="threads.loadMore" :retry="threads.retry"
     :entity-card-component="ThreadCard"
-    :edit-dialog-component="EditThreadDialog"
     :create-dialog-component="CreateThreadDialog"
     :show-create-button="showCreateThreadButton"
     scope-type="thread"

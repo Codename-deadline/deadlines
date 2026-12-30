@@ -1,10 +1,6 @@
 import type { EntryKey, UseInfiniteQueryData, useQueryCache } from "@pinia/colada";
 import { getGetThreadAssigneesQueryKey, getGetThreadQueryKey } from "@/api/generated/endpoints/threads/threads";
-import type {
-  PaginationResponseThreadResponseWithRole,
-  ThreadResponse,
-  ThreadResponseWithRole,
-} from "@/api/generated/models";
+import type { PaginationResponseThreadResponseWithRole, ThreadResponseWithRole } from "@/api/generated/models";
 import { clearThreadEvents, refreshEventAccess } from "@/composables/events/eventCache";
 import { organizationEventsPrefix } from "@/composables/events/useEvents";
 import { clearQueryEntries, refreshQueryEntries, removeInfiniteQueryItems } from "@/composables/shared/queryCache";
@@ -16,7 +12,7 @@ const threadPrefix = getGetThreadQueryKey(0).slice(0, -1);
 /** Organization roles and visibility also determine inherited thread access. */
 export function refreshOrganizationThreads(cache: QueryCache, organizationId: number) {
   const details = cache.getEntries({ key: threadPrefix }).filter((entry) => {
-    const dto = entry.state.value.data as ThreadResponse | undefined;
+    const dto = entry.state.value.data as ThreadResponseWithRole | undefined;
     return !dto || dto.organizationId === organizationId;
   });
 
@@ -49,7 +45,7 @@ export function clearOrganizationThreads(cache: QueryCache, organizationId: numb
     }
   }
   for (const entry of cache.getEntries({ key: threadPrefix })) {
-    const dto = entry.state.value.data as ThreadResponse | undefined;
+    const dto = entry.state.value.data as ThreadResponseWithRole | undefined;
     if (dto?.organizationId === organizationId) {
       threadIds.add(dto.id);
       keys.push(

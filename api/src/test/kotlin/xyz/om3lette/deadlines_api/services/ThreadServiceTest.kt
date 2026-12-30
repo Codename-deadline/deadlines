@@ -29,7 +29,6 @@ import xyz.om3lette.deadlines_api.data.scopes.thread.dto.ThreadPermissions
 import xyz.om3lette.deadlines_api.data.scopes.thread.dto.ThreadStatsDTO
 import xyz.om3lette.deadlines_api.data.scopes.thread.model.Thread
 import xyz.om3lette.deadlines_api.data.scopes.thread.repo.ThreadRepository
-import xyz.om3lette.deadlines_api.data.scopes.thread.response.ThreadResponse
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeRole
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeType
 import xyz.om3lette.deadlines_api.data.scopes.userScope.model.UserScope
@@ -455,14 +454,30 @@ class ThreadServiceTest {
         fun `happy path returns thread map`() {
             every { permissionService.canAddAssignees(dummyUserBob, any()) } returns false
 
-            val res: ThreadResponse = threadService.getThread(dummyUserBob,thread.id)
+            every { permissionService.getRole(thread.id, ScopeType.THREAD) } returns ScopeRole.THR_ASSIGNEE
+            every { permissionService.getMaxRole(any()) } returns ScopeRole.ORG_ADMIN
+
+            val res = threadService.getThread(dummyUserBob,thread.id)
             assertAll(
-                { assertEquals(thread.id, res.thread.id) },
-                { assertEquals(thread.organization.id, res.thread.organizationId) },
-                { assertEquals(thread.title, res.thread.title) },
-                { assertEquals(thread.description, res.thread.description) }
+                { assertEquals(thread.id, res.threadResponse.thread.id) },
+                { assertEquals(thread.organization.id, res.threadResponse.thread.organizationId) },
+                { assertEquals(thread.title, res.threadResponse.thread.title) },
+                { assertEquals(thread.description, res.threadResponse.thread.description) },
+                { assertEquals(ScopeRole.THR_ASSIGNEE, res.role) },
+                { assertEquals(ScopeRole.ORG_ADMIN, res.globalRole) }
             )
         }
+        @Test
+        fun `public thread detail without assigned roles returns null roles`() {
+            every { permissionService.getRole(thread.id, ScopeType.THREAD) } returns null
+            every { permissionService.getMaxRole(any()) } returns null
+
+            val result = threadService.getThread(dummyUserBob, thread.id)
+
+            assertEquals(null, result.role)
+            assertEquals(null, result.globalRole)
+        }
+
     }
 
     @Nested

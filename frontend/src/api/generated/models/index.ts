@@ -115,7 +115,6 @@ export * from "./simpleValidationViolationReason.ts";
 export * from "./threadCreatedResponse.ts";
 export * from "./threadCreatedResponseGlobalRole.ts";
 export * from "./threadPermissions.ts";
-export * from "./threadResponse.ts";
 export * from "./threadResponseWithRole.ts";
 export * from "./threadResponseWithRoleGlobalRole.ts";
 export * from "./threadResponseWithRoleRole.ts";

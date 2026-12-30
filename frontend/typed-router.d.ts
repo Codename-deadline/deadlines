@@ -154,11 +154,35 @@ declare module 'vue-router/auto-routes' {
       '/threads/:thrId',
       { thrId: ParamValue<true> },
       { thrId: ParamValue<false> },
+      | 'thread-events'
       | 'thread-overview'
+      | 'thread-people'
+      | 'thread-settings'
     >,
     'thread-overview': RouteRecordInfo<
       'thread-overview',
       '/threads/:thrId',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
+      | never
+    >,
+    'thread-events': RouteRecordInfo<
+      'thread-events',
+      '/threads/:thrId/events',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
+      | never
+    >,
+    'thread-people': RouteRecordInfo<
+      'thread-people',
+      '/threads/:thrId/people',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
+      | never
+    >,
+    'thread-settings': RouteRecordInfo<
+      'thread-settings',
+      '/threads/:thrId/settings',
       { thrId: ParamValue<true> },
       { thrId: ParamValue<false> },
       | never
@@ -312,7 +336,10 @@ declare module 'vue-router/auto-routes' {
     'src/pages/threads/[thrId].vue': {
       routes:
         | '/threads/[thrId]'
+        | 'thread-events'
         | 'thread-overview'
+        | 'thread-people'
+        | 'thread-settings'
       views:
         | 'default'
       pathParamNames:
@@ -321,6 +348,30 @@ declare module 'vue-router/auto-routes' {
     'src/pages/threads/[thrId]/index.vue': {
       routes:
         | 'thread-overview'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/threads/[thrId]/events.vue': {
+      routes:
+        | 'thread-events'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/threads/[thrId]/people.vue': {
+      routes:
+        | 'thread-people'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/threads/[thrId]/settings.vue': {
+      routes:
+        | 'thread-settings'
       views:
         | never
       pathParamNames:

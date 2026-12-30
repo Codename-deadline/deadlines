@@ -2,6 +2,7 @@
 import { Cog, UserFriends } from "@vicons/fa";
 import { NButton } from "naive-ui";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import type { ThreadWithRoleModel } from "@/api/adapters/thread";
 import type { ThreadStats } from "@/api/generated/models";
 import { hasAnyEditPermission } from "@/utils/permissions";
@@ -10,12 +11,10 @@ import RoleTag from "../common/RoleTag.vue";
 import ScopeHierarchy from "../common/ScopeHierarchy.vue";
 
 const { t } = useI18n();
+const router = useRouter();
 
-const props = defineProps<{
+defineProps<{
   entity: ThreadWithRoleModel;
-}>();
-const emit = defineEmits<{
-  edit: [id: number];
 }>();
 
 const calculateCompletionPercentage = (stats: ThreadStats): number => {
@@ -36,7 +35,8 @@ const calculateCompletionPercentage = (stats: ThreadStats): number => {
           <n-button
             role="button"
             v-if="hasAnyEditPermission({ ...entity.permissions })"
-            @click.stop="emit('edit', entity.id)"
+            :aria-label="t('scopes.common.form-sections.settings')"
+            @click.stop="router.push({ name: 'thread-settings', params: { thrId: entity.id } })"
             text
           >
             <template #icon>

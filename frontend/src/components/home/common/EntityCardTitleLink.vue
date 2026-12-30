@@ -19,8 +19,7 @@ switch (props.scopeType) {
     }
     break;
   case "thread":
-    // TODO: Replace with an actual path
-    routerLinkParams = { name: "/[...catchAll]" }
+    routerLinkParams = { name: "thread-overview", params: { thrId: props.entityId } }
   break;
   case "event":
     routerLinkParams = {

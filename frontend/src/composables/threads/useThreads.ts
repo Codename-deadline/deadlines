@@ -1,6 +1,6 @@
 import type { useQueryCache } from "@pinia/colada";
 import { computed, type MaybeRefOrGetter, toValue } from "vue";
-import { type ThreadWithRoleModel, toThread, toThreadWithRole } from "@/api/adapters/thread";
+import { type ThreadWithRoleModel, toThreadWithRole } from "@/api/adapters/thread";
 import { toMember } from "@/api/adapters/user";
 import {
   getGetThreadQueryOptions,
@@ -65,13 +65,13 @@ export function useThread(threadId: MaybeRefOrGetter<number>) {
   const query = useGetThread(threadId, () => ({
     query: { enabled: toValue(threadId) > 0 },
   }));
-  return { ...query, thread: computed(() => (query.data.value ? toThread(query.data.value) : undefined)) };
+  return { ...query, thread: computed(() => (query.data.value ? toThreadWithRole(query.data.value) : undefined)) };
 }
 
 export async function resolveThread(threadId: number, cache: ReturnType<typeof useQueryCache>) {
   const entry = cache.ensure(getGetThreadQueryOptions(threadId, { query: { enabled: true } }));
   const state = await cache.refresh(entry);
-  return state.data ? toThread(state.data) : null;
+  return state.data ? toThreadWithRole(state.data) : null;
 }
 
 export function useThreadAssignees(threadId: MaybeRefOrGetter<number>, pagination: MaybeRefOrGetter<MemberPagination>) {

@@ -123,11 +123,11 @@ class EventService(
         return EventCreatedResponse(
             eventId = event.id,
             assignees = eventAssigneeScopes.size,
-            globalRole = permissionService.getMaxRole(listOf(
+            globalRole = requireNotNull(permissionService.getMaxRole(listOf(
                 PermissionContext.PermissionKey(ScopeType.EVENT, event.id),
                 PermissionContext.PermissionKey(ScopeType.THREAD, thread.id),
                 PermissionContext.PermissionKey(ScopeType.ORGANIZATION, thread.organization.id)
-            ))
+            )))
         )
     }
 
@@ -241,7 +241,7 @@ class EventService(
                         PermissionContext.PermissionKey(ScopeType.THREAD, event.thread.id),
                         PermissionContext.PermissionKey(ScopeType.ORGANIZATION, event.thread.organization.id)
                     )
-                ).takeIf {
+                )?.takeIf {
                     // The goal is to not return a "read only" role
                     maxRole -> maxRole.isHigherThan(ScopeRole.EVT_ASSIGNEE)
                 }
@@ -278,7 +278,7 @@ class EventService(
         )
 
         val threadEvents = eventRepository.findAllByThread(
-            thread, PageRequest.of(pageNumber, pageSize)
+            thread, PageRequest.of(pageNumber, pageSize, Sort.by("id"))
         )
         val stats = prepareEventResponseData(threadEvents.toList(), issuer)
         return PaginationResponse.fromPage(

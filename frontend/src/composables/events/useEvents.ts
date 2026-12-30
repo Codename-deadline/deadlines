@@ -11,6 +11,7 @@ import {
   getUserEvents,
   useGetEvent,
   useGetEventAssignees,
+  useGetEvents,
   useGetOrganizationEvents,
 } from "@/api/generated/endpoints/events/events";
 import type { EventResponseWithRole } from "@/api/generated/models";
@@ -48,6 +49,18 @@ export function useThreadEvents(threadId: MaybeRefOrGetter<number>) {
       map: toEvent,
     };
   });
+}
+
+export function useThreadEventsPage(threadId: MaybeRefOrGetter<number>, pagination: MaybeRefOrGetter<Pagination>) {
+  const query = useGetEvents(threadId, pagination, () => ({
+    query: { enabled: toValue(threadId) > 0 },
+  }));
+
+  return {
+    ...query,
+    items: computed(() => query.data.value?.data.map(toEvent) ?? []),
+    totalPages: computed(() => query.data.value?.totalPages ?? 0),
+  };
 }
 
 export function useOrganizationEventsPage(

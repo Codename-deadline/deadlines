@@ -6,7 +6,7 @@ import { type ThreadModel, toThread } from "@/api/adapters/thread";
 import { getGetEventQueryKey } from "@/api/generated/endpoints/events/events";
 import { getGetOrganizationMetadataQueryKey } from "@/api/generated/endpoints/organizations/organizations";
 import { getGetThreadQueryKey } from "@/api/generated/endpoints/threads/threads";
-import type { OrganizationResponse, ThreadResponse } from "@/api/generated/models";
+import type { OrganizationResponse, ThreadResponseWithRole } from "@/api/generated/models";
 import { useCachedEntity } from "@/composables/shared/useCachedEntity";
 import type { ScopeType } from "@/types/scope";
 
@@ -30,7 +30,7 @@ export const useCurrentScopeStore = defineStore("currentScope", () => {
   );
 
   const threadId = ref<number | null>(null);
-  const thread = useCachedEntity(threadId, getGetThreadQueryKey, toThread<ThreadResponse>);
+  const thread = useCachedEntity(threadId, getGetThreadQueryKey, toThread<ThreadResponseWithRole>);
 
   const eventId = ref<number | null>(null);
   const event = useCachedEntity(eventId, getGetEventQueryKey, toEvent);

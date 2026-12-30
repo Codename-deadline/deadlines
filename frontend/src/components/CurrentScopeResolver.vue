@@ -91,6 +91,15 @@ watch(
           return { organization, thread: null, event: null }
         })
         break;
+      case "thread-overview":
+      case "thread-events":
+      case "thread-people":
+      case "thread-settings": {
+        resolved = await resolveScopeByRoute(route.params.thrId, resolveThread, generation, (scope) => {
+          return { ...scope, event: null } as ScopeHierarchy
+        })
+        break;
+      }
       case "/events/": {
         resolved = await resolveScopeByRoute(route.query.thrId, resolveThread, generation, (scope) => {
           return { ...scope, event: null } as ScopeHierarchy

@@ -13,6 +13,7 @@ import OrganizationMainCard from '@/components/scopes/organization/cards/Organiz
 import { useOrganizationMembers } from '@/composables/organizations/useOrganizations';
 import { useOrganizationThreads } from '@/composables/threads/useThreads';
 import { ORGANIZATION_KEY } from '@/constants/providerKeys';
+import { PREVIEW_ITEMS } from '@/constants/virtualList';
 import { injectOrThrow } from '@/utils';
 
 definePage({
@@ -23,9 +24,8 @@ const { t } = useI18n();
 
 const organization = injectOrThrow(ORGANIZATION_KEY);
 const orgId = computed(() => organization.value?.id ?? 0);
-const previewSize = 5;
 const threads = useOrganizationThreads(orgId);
-const members = useOrganizationMembers(orgId, { page: 0, size: previewSize });
+const members = useOrganizationMembers(orgId, { page: 0, size: PREVIEW_ITEMS });
 </script>
 
 <template>
@@ -40,7 +40,7 @@ const members = useOrganizationMembers(orgId, { page: 0, size: previewSize });
       :items="threads.items.value"
       :item-key="item => item.id"
       :items-total="organization?.stats.threads"
-      :items-to-render="previewSize"
+      :items-to-render="PREVIEW_ITEMS"
       :loading="threads.isLoading.value"
       :to="{ name: 'organization-threads', params: { orgId } }"
     >
@@ -67,7 +67,7 @@ const members = useOrganizationMembers(orgId, { page: 0, size: previewSize });
       :items="members.members.value"
       :item-key="item => item.user.id"
       :items-total="organization?.stats.members"
-      :items-to-render="previewSize"
+      :items-to-render="PREVIEW_ITEMS"
       :loading="members.isLoading.value"
       :to="{ name: 'organization-people', params: { orgId } }"
     >

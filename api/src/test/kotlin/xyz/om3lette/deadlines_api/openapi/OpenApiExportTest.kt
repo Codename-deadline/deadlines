@@ -59,7 +59,6 @@ class OpenApiExportTest {
             "OrganizationDTO" to listOf("description"),
             "OrganizationResponse" to listOf("description", "role"),
             "OrganizationResponseWithRole" to listOf("description"),
-            "ThreadResponse" to listOf("description"),
             "ThreadResponseWithRole" to listOf("description", "role", "globalRole"),
             "EventResponseWithRole" to listOf("description", "role", "globalRole"),
             "OrganizationInvitationResponse" to listOf("answeredAt"),

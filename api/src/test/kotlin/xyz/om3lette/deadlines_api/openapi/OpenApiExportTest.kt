@@ -57,7 +57,7 @@ class OpenApiExportTest {
 
         val nullableResponseFields = mapOf(
             "OrganizationDTO" to listOf("description"),
-            "OrganizationResponse" to listOf("description"),
+            "OrganizationResponse" to listOf("description", "role"),
             "OrganizationResponseWithRole" to listOf("description"),
             "ThreadResponse" to listOf("description"),
             "ThreadResponseWithRole" to listOf("description", "role", "globalRole"),

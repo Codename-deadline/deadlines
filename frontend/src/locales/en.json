@@ -7,6 +7,9 @@
     "loading": "Loading...",
     "no-entities-found": "No {entity} found"
   },
+  "pagination": {
+    "page-of": "Page {page} of {total}"
+  },
   "actions": {
     "header": "Actions",
     "continue": "Continue",
@@ -15,6 +18,7 @@
     "delete": "Delete",
     "download": "Download",
     "preview": "Preview",
+    "view-all": "View all {item}",
     "save": "Save",
     "retry": "Retry",
     "accept": "Accept",
@@ -293,6 +297,8 @@
   },
   "navigation": {
     "buttons": {
+      "overview": "Overview",
+      "people": "People",
       "organizations": "Organizations",
       "threads": "Threads",
       "events": "Events",
@@ -450,6 +456,7 @@
       "name": "Thread",
       "header": "Threads",
       "description": "Track project threads",
+      "completion": "Completion",
       "no-assignees": "No assignees yet",
       "role": {
         "admin": "Admin",

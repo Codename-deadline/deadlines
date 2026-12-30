@@ -13,22 +13,20 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertAll
 import org.junit.jupiter.api.assertThrows
 import org.springframework.data.domain.PageImpl
-import org.springframework.data.domain.PageRequest
-import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Sort
 import xyz.om3lette.deadlines_api.DomainObjectBuilder
-import xyz.om3lette.deadlines_api.db.constraintViolation
-import xyz.om3lette.deadlines_api.data.common.constraints.DatabaseConstraint
 import xyz.om3lette.deadlines_api.configs.properties.EventsProperties
+import xyz.om3lette.deadlines_api.data.common.constraints.DatabaseConstraint
 import xyz.om3lette.deadlines_api.data.permissions.dto.EventScope
+import xyz.om3lette.deadlines_api.data.permissions.dto.OrganizationScope
 import xyz.om3lette.deadlines_api.data.permissions.dto.ThreadScope
+import xyz.om3lette.deadlines_api.data.scopes.common.dto.UsernameRolePairList
 import xyz.om3lette.deadlines_api.data.scopes.event.dto.EventPermissions
 import xyz.om3lette.deadlines_api.data.scopes.event.dto.EventStatsDTO
 import xyz.om3lette.deadlines_api.data.scopes.event.model.Event
 import xyz.om3lette.deadlines_api.data.scopes.event.model.EventKind
-import xyz.om3lette.deadlines_api.data.scopes.common.dto.UsernameRolePairList
 import xyz.om3lette.deadlines_api.data.scopes.event.repo.EventRepository
 import xyz.om3lette.deadlines_api.data.scopes.organization.model.Organization
+import xyz.om3lette.deadlines_api.data.scopes.organization.repo.OrganizationRepository
 import xyz.om3lette.deadlines_api.data.scopes.thread.model.Thread
 import xyz.om3lette.deadlines_api.data.scopes.thread.repo.ThreadRepository
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeRole
@@ -36,6 +34,7 @@ import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeType
 import xyz.om3lette.deadlines_api.data.scopes.userScope.model.UserScope
 import xyz.om3lette.deadlines_api.data.scopes.userScope.repo.UserScopeRepository
 import xyz.om3lette.deadlines_api.data.user.model.User
+import xyz.om3lette.deadlines_api.db.constraintViolation
 import xyz.om3lette.deadlines_api.exceptions.enums.ErrorCode
 import xyz.om3lette.deadlines_api.exceptions.type.StatusCodeException
 import xyz.om3lette.deadlines_api.services.notifications.EventReminderPlannerService
@@ -49,6 +48,7 @@ import kotlin.test.assertTrue
 class EventServiceTest {
     private val maxAssignees = 2L
     private val userScopeRepository: UserScopeRepository = mockk()
+    private val organizationRepository: OrganizationRepository = mockk()
     private val threadRepository: ThreadRepository = mockk()
     private val eventRepository: EventRepository = mockk()
     private val eventReminderPlannerService: EventReminderPlannerService = mockk()
@@ -57,6 +57,7 @@ class EventServiceTest {
     private val eventService = EventService(
         EventsProperties(maxAssignees = maxAssignees),
         userScopeRepository,
+        organizationRepository,
         threadRepository,
         eventRepository,
         eventReminderPlannerService,
@@ -99,7 +100,13 @@ class EventServiceTest {
             every { threadRepository.findById(thread.id) } returns Optional.of(thread)
             every { permissionService.canCreateEvent(issuer, thread) } returns true
             every { eventRepository.save(capture(saved)) } answers { firstArg<Event>().copy(id = 100) }
-            every { userScopeRepository.findByScopeTypeScopeIdInAndUsernameInIgnoreCase(any(), any(), any()) } returns emptyList()
+            every {
+                userScopeRepository.findByScopeTypeScopeIdInAndUsernameInIgnoreCase(
+                    any(),
+                    any(),
+                    any()
+                )
+            } returns emptyList()
             every { userScopeRepository.saveAll(any<List<UserScope>>()) } answers { firstArg() }
             every { eventReminderPlannerService.createNotifications(any(), any()) } just Runs
             every { permissionService.getMaxRole(any()) } returns ScopeRole.ORG_OWNER
@@ -108,16 +115,36 @@ class EventServiceTest {
         @Test
         fun `new alerts are persisted and receive reminders`() {
             val due = Instant.now().plusSeconds(86400)
-            eventService.createEvent(issuer, thread.id, "Release day", null, due, UsernameRolePairList(emptyList()), EventKind.ALERT)
+            eventService.createEvent(
+                issuer,
+                thread.id,
+                "Release day",
+                null,
+                due,
+                UsernameRolePairList(emptyList()),
+                EventKind.ALERT
+            )
 
             assertEquals(EventKind.ALERT, saved.captured.kind)
             assertEquals(false, saved.captured.isCompleted)
-            verify(exactly = 1) { eventReminderPlannerService.createNotifications(match { it.kind == EventKind.ALERT && it.due == due }, any()) }
+            verify(exactly = 1) {
+                eventReminderPlannerService.createNotifications(
+                    match { it.kind == EventKind.ALERT && it.due == due },
+                    any()
+                )
+            }
         }
 
         @Test
         fun `creation defaults to event for existing clients`() {
-            eventService.createEvent(issuer, thread.id, "Task", null, Instant.now().plusSeconds(86400), UsernameRolePairList(emptyList()))
+            eventService.createEvent(
+                issuer,
+                thread.id,
+                "Task",
+                null,
+                Instant.now().plusSeconds(86400),
+                UsernameRolePairList(emptyList())
+            )
 
             assertEquals(EventKind.DEADLINE, saved.captured.kind)
         }
@@ -236,7 +263,7 @@ class EventServiceTest {
         @Test
         fun `already assigned member throws 409`() {
             every { userScopeRepository.saveAndFlush(any()) } throws
-                constraintViolation(DatabaseConstraint.PK_USER_SCOPES)
+                    constraintViolation(DatabaseConstraint.PK_USER_SCOPES)
 
             val error = assertThrows<StatusCodeException> {
                 eventService.addAssignee(issuer, event.id, assignee.username, ScopeRole.EVT_ASSIGNEE)
@@ -258,6 +285,65 @@ class EventServiceTest {
                 { assertEquals(ScopeType.EVENT, savedUserScopeSlot.captured.scopeType) },
                 { assertEquals(event.id, savedUserScopeSlot.captured.scopeId) },
                 { assertEquals(ScopeRole.EVT_ASSIGNEE, savedUserScopeSlot.captured.role) }
+            )
+        }
+    }
+
+    @Nested
+    inner class GetEventsByOrganization {
+        @BeforeEach
+        fun stubs() {
+            every { organizationRepository.findById(organization.id) } returns Optional.of(organization)
+        }
+
+        @Test
+        fun `missing organization throws 404 before querying events`() {
+            every { organizationRepository.findById(organization.id) } returns Optional.empty()
+
+            val error = assertThrows<StatusCodeException> {
+                eventService.getEventsByOrganization(issuer, organization.id, 0, 5)
+            }
+
+            assertAll(
+                { assertEquals(404, error.statusCode) },
+                { assertEquals(ErrorCode.ORG_NOT_FOUND, error.code) },
+                { verify(exactly = 0) { permissionService.hasAccess(any(), any()) } },
+                { verify(exactly = 0) { eventRepository.findAllByOrganizationId(any(), any()) } }
+            )
+        }
+
+        @Test
+        fun `insufficient organization access throws 403 before querying events`() {
+            every {
+                permissionService.hasAccess(
+                    issuer,
+                    OrganizationScope(organization.id, organization)
+                )
+            } returns false
+
+            val error = assertThrows<StatusCodeException> {
+                eventService.getEventsByOrganization(issuer, organization.id, 0, 5)
+            }
+
+            assertAll(
+                { assertEquals(403, error.statusCode) },
+                { assertEquals(ErrorCode.AUTH_INSUFFICIENT_PERMISSIONS, error.code) },
+                { verify(exactly = 0) { eventRepository.findAllByOrganizationId(any(), any()) } }
+            )
+        }
+
+        @Test
+        fun `anonymous access also requires organization permission`() {
+            every { permissionService.hasAccess(null, OrganizationScope(organization.id, organization)) } returns false
+
+            val error = assertThrows<StatusCodeException> {
+                eventService.getEventsByOrganization(null, organization.id, 0, 5)
+            }
+
+            assertAll(
+                { assertEquals(403, error.statusCode) },
+                { assertEquals(ErrorCode.AUTH_INSUFFICIENT_PERMISSIONS, error.code) },
+                { verify(exactly = 0) { eventRepository.findAllByOrganizationId(any(), any()) } }
             )
         }
     }
@@ -293,7 +379,13 @@ class EventServiceTest {
         @Test
         fun `anonymous event assignees use scope access check`() {
             every { permissionService.hasAccess(null, eventScope()) } returns true
-            every { userScopeRepository.findAllByScopeIdAndScopeType(event.id, ScopeType.EVENT, any()) } returns PageImpl(emptyList())
+            every {
+                userScopeRepository.findAllByScopeIdAndScopeType(
+                    event.id,
+                    ScopeType.EVENT,
+                    any()
+                )
+            } returns PageImpl(emptyList())
 
             eventService.getEventAssignees(null, event.id, 0, 2)
 

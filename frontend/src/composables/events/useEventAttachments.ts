@@ -17,7 +17,7 @@ import {
 } from "@/api/generated/endpoints/events/events";
 import type { AttachmentResponse } from "@/api/generated/models";
 import { clearQueryEntries, refreshQueryEntries } from "@/composables/shared/queryCache";
-import { eventListsPrefix, userAssignedEventsPrefix } from "./useEvents";
+import { eventListsPrefix, organizationEventListsPrefix, userAssignedEventsPrefix } from "./useEvents";
 
 export function useEventAttachments(eventId: MaybeRefOrGetter<number>) {
   const query = useGetEventAttachmentsMetadata(eventId, () => ({
@@ -46,6 +46,7 @@ export function useAttachmentMutations(eventId: MaybeRefOrGetter<number>) {
       refreshQueryEntries(cache, { key: getGetEventAttachmentsMetadataQueryKey(id) }),
       refreshQueryEntries(cache, { key: getGetEventQueryKey(id) }, "all"),
       refreshQueryEntries(cache, { key: userAssignedEventsPrefix }),
+      refreshQueryEntries(cache, { key: organizationEventListsPrefix }),
       refreshQueryEntries(cache, { key: eventListsPrefix }),
       ...(attachmentId === undefined
         ? []

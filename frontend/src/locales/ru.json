@@ -7,6 +7,9 @@
     "loading": "Загрузка...",
     "no-entities-found": "{entity} не найдены"
   },
+  "pagination": {
+    "page-of": "Страница {page} из {total}"
+  },
   "actions": {
     "header": "Действия",
     "continue": "Продолжить",
@@ -15,6 +18,7 @@
     "delete": "Удалить",
     "download": "Скачать",
     "preview": "Предпросмотр",
+    "view-all": "Все {item}",
     "save": "Сохранить",
     "retry": "Повторить",
     "accept": "Принять",
@@ -293,6 +297,8 @@
   },
   "navigation": {
     "buttons": {
+      "overview": "Обзор",
+      "people": "Участники",
       "organizations": "Организации",
       "threads": "Разделы",
       "events": "События",
@@ -450,6 +456,7 @@
       "name": "Раздел",
       "header": "Разделы",
       "description": "Отслеживайте разделы проектов",
+      "completion": "Выполнение",
       "no-assignees": "Исполнители пока не добавлены",
       "role": {
         "admin": "Администратор",

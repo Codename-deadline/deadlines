@@ -245,7 +245,7 @@ class ThreadService(
         )
 
         val threads = threadRepository.findAllByOrganization(
-            organization, PageRequest.of(pageNumber, pageSize)
+            organization, PageRequest.of(pageNumber, pageSize, Sort.by("id"))
         )
         val stats = prepareThreadResponseData(issuer, threads.toList())
 

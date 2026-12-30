@@ -3,13 +3,12 @@ import { useWindowSize } from "@vueuse/core";
 import type { Component } from "vue";
 import { computed, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import CenteredPageLayout from "@/components/CenteredPageLayout.vue";
 import { useInfiniteVirtualList } from "@/composables/shared/useInfiniteVirtualList";
 import { CARD_HEIGHT_PIXELS, PRELOAD_DISTANCE_PIXELS } from "@/constants/virtualList";
 import { tEntitiesNotFound } from "@/locales/utils";
 import emitter from "@/plugins/emitter";
 import type { ScopeType } from "@/types/scope";
-import GlobalFooter from "./GlobalFooter.vue";
-import GlobalHeader from "./GlobalHeader.vue";
 import QueryError from "./QueryError.vue";
 import SectionHeader from "./SectionHeader.vue";
 import SkeletonGrid from "./SkeletonGrid.vue";
@@ -21,7 +20,7 @@ const emit = defineEmits<{
 const props = withDefaults(
   defineProps<{
     entityCardComponent: Component;
-    editDialogComponent: Component;
+    editDialogComponent?: Component;
     createDialogComponent?: Component;
     items: T[];
     loading: boolean;
@@ -58,7 +57,9 @@ const cardHeight = computed<number>(() => {
 });
 
 const editingId = ref<number | null>(null);
-const objectToEdit = computed(() => props.items.find((item) => item.id === editingId.value) ?? null);
+const objectToEdit = computed(() => props.editDialogComponent
+  ? props.items.find((item) => item.id === editingId.value) ?? null
+  : null);
 const isCreatingEntity = ref<boolean>(false);
 const isDialogOpen = computed(() => objectToEdit.value !== null || isCreatingEntity.value)
 
@@ -92,8 +93,7 @@ const showSkeleton = computed(() => props.loading && props.items.length === 0);
 </script>
 
 <template>
-  <section class="landscape-mobile:flex landscape-mobile:justify-center">
-    <global-header class="mt"/>
+  <centered-page-layout>
     <div class="
       mt-4 sm:mt-8 layout-dynamic-padding
       landscape-mobile:w-8/10
@@ -148,38 +148,40 @@ const showSkeleton = computed(() => props.loading && props.items.length === 0);
         />
       </div>
     </div>
-    <Transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="opacity-0"
-      enter-to-class="opacity-100 backdrop-blur-sm"
-      leave-active-class="transition duration-150 ease-in"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
-    >
-      <div
-        v-if="isDialogOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center"
+    <template #outside>
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100 backdrop-blur-sm"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
       >
-        <button
-          type="button"
-          class="absolute inset-0 bg-black/30 backdrop-blur-sm"
-          @click="closeAllDialogs"
-        />
+        <div
+          v-if="isDialogOpen"
+          class="fixed inset-0 z-50 flex items-center justify-center"
+        >
+          <button
+            type="button"
+            class="absolute inset-0 bg-black/30 backdrop-blur-sm"
+            @click="closeAllDialogs"
+          />
 
-        <component
-          :is="props.editDialogComponent"
-          v-if="objectToEdit"
-          class="relative min-w-1/3! w-fit! h-fit! rounded-xl!"
-          :entity="objectToEdit"
-          :key="objectToEdit.id"
-        />
-        <component
-          :is="props.createDialogComponent"
-          v-if="isCreatingEntity && props.createDialogComponent"
-          class="relative min-w-1/3! w-fit! h-fit! rounded-xl!"
-        />
-      </div>
-    </Transition>
-    <global-footer/>
-  </section>
+
+          <component
+            :is="props.editDialogComponent"
+            v-if="objectToEdit && props.editDialogComponent"
+            class="relative min-w-1/3! w-fit! h-fit! rounded-xl!"
+            :entity="objectToEdit"
+            :key="objectToEdit.id"
+          />
+          <component
+            :is="props.createDialogComponent"
+            v-if="isCreatingEntity && props.createDialogComponent"
+            class="relative min-w-1/3! w-fit! h-fit! rounded-xl!"
+          />
+        </div>
+      </Transition>
+    </template>
+  </centered-page-layout>
 </template>

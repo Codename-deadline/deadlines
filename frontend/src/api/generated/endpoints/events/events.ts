@@ -20,6 +20,7 @@ import type {
   EventResponseWithRole,
   GetEventAssigneesParams,
   GetEventsParams,
+  GetOrganizationEventsParams,
   GetUserEventsParams,
   PaginationResponseEventResponseWithRole,
   PaginationResponseUserScopeResponse,
@@ -617,6 +618,90 @@ export function useCreateAttachment<
   request?: Parameters<typeof createAttachment>[2];
 }) {
   return useColadaMutation(getCreateAttachmentMutationOptions(coladaOptions));
+}
+export const getGetOrganizationEventsUrl = (organizationId: number, params: GetOrganizationEventsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `${(import.meta.env?.VITE_API_BASE_URL ?? "").replace(/\/$/, "")}/api/organizations/${organizationId}/events?${stringifiedParams}`
+    : `${(import.meta.env?.VITE_API_BASE_URL ?? "").replace(/\/$/, "")}/api/organizations/${organizationId}/events`;
+};
+
+/**
+ * @summary Get all events in organization
+ */
+export const getOrganizationEvents = async (
+  organizationId: number,
+  params: GetOrganizationEventsParams,
+  options?: Parameters<typeof apiRequest>[1],
+): Promise<PaginationResponseEventResponseWithRole> => {
+  return apiRequest<PaginationResponseEventResponseWithRole>(getGetOrganizationEventsUrl(organizationId, params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetOrganizationEventsQueryKey = (
+  organizationId: Parameters<typeof getOrganizationEvents>[0],
+  params: Parameters<typeof getOrganizationEvents>[1],
+) =>
+  [
+    "get",
+    '${(import.meta.env?.VITE_API_BASE_URL ?? "").replace(/\\/$/, "")}/api/organizations/${organizationId}/events',
+    organizationId ?? null,
+    params ?? null,
+  ] as const;
+
+export function getGetOrganizationEventsQueryOptions<
+  TError = globalThis.Error,
+  TInitial extends Awaited<ReturnType<typeof getOrganizationEvents>> | undefined = undefined,
+>(
+  organizationId: Parameters<typeof getOrganizationEvents>[0],
+  params: Parameters<typeof getOrganizationEvents>[1],
+  coladaOptions?: {
+    query?: Partial<
+      Omit<DefineQueryOptions<Awaited<ReturnType<typeof getOrganizationEvents>>, TError, TInitial>, "query">
+    >;
+    request?: Parameters<typeof getOrganizationEvents>[2];
+  },
+): DefineQueryOptions<Awaited<ReturnType<typeof getOrganizationEvents>>, TError, TInitial> {
+  const coladaRequest = getOrganizationEvents;
+  return {
+    key: getGetOrganizationEventsQueryKey(organizationId, params),
+    ...coladaOptions?.query,
+    query: ({ signal: coladaSignal }) =>
+      coladaRequest(organizationId, params, { ...coladaOptions?.request, signal: coladaSignal }),
+  };
+}
+
+export function useGetOrganizationEvents<
+  TError = globalThis.Error,
+  TInitial extends Awaited<ReturnType<typeof getOrganizationEvents>> | undefined = undefined,
+>(
+  organizationId: MaybeRefOrGetter<Parameters<typeof getOrganizationEvents>[0]>,
+  params: MaybeRefOrGetter<Parameters<typeof getOrganizationEvents>[1]>,
+  coladaOptions?: MaybeRefOrGetter<{
+    query?: Partial<
+      Omit<DefineQueryOptions<Awaited<ReturnType<typeof getOrganizationEvents>>, TError, TInitial>, "query">
+    >;
+    request?: Parameters<typeof getOrganizationEvents>[2];
+  }>,
+) {
+  return useColadaQuery(() =>
+    getGetOrganizationEventsQueryOptions(
+      toColadaValue(organizationId),
+      toColadaValue(params),
+      toColadaValue(coladaOptions),
+    ),
+  );
 }
 export const getGetEventsUrl = (threadId: number, params: GetEventsParams) => {
   const normalizedParams = new URLSearchParams();

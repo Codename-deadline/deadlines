@@ -10,10 +10,12 @@ import {
   getUserThreads,
   useGetThread,
   useGetThreadAssignees,
+  useGetThreads,
 } from "@/api/generated/endpoints/threads/threads";
 import type { ThreadResponseWithRole } from "@/api/generated/models";
 import type { MemberPagination } from "@/composables/shared/useMemberPagination";
 import { usePagedList } from "@/composables/shared/usePagedList";
+import type { Pagination } from "@/composables/shared/useResponsivePagination";
 
 export const userAssignedThreadsPrefix = getGetUserThreadsQueryKey({ page: 0 }).slice(0, -1);
 export const organizationThreadsPrefix = (id: number) => getGetThreadsQueryKey(id, { page: 0 }).slice(0, -1);
@@ -42,6 +44,21 @@ export function useOrganizationThreads(organizationId: MaybeRefOrGetter<number>)
       map: toThreadWithRole,
     };
   });
+}
+
+export function useOrganizationThreadsPage(
+  organizationId: MaybeRefOrGetter<number>,
+  pagination: MaybeRefOrGetter<Pagination>,
+) {
+  const query = useGetThreads(organizationId, pagination, () => ({
+    query: { enabled: toValue(organizationId) > 0 },
+  }));
+
+  return {
+    ...query,
+    items: computed(() => query.data.value?.data.map(toThreadWithRole) ?? []),
+    totalPages: computed(() => query.data.value?.totalPages ?? 0),
+  };
 }
 
 export function useThread(threadId: MaybeRefOrGetter<number>) {

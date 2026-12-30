@@ -15,7 +15,7 @@ import type { ScopeType } from '@/types/scope';
 import { injectOrThrow } from '@/utils';
 import UserAvatar from '../../UserAvatar.vue';
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   members: MemberModel[];
   page: number;
   totalPages: number;
@@ -23,7 +23,8 @@ const props = defineProps<{
   canManageRoles: boolean;
   isLoadingMembers: boolean;
   myRole?: AnyRole;
-}>();
+  reservePageHeight?: boolean;
+}>(), { reservePageHeight: true });
 const emit = defineEmits<{
   pageChange: [page: number],
   updateRole: [member: MemberModel, newRole: AnyRole],
@@ -57,7 +58,7 @@ const isOrganizationOwner = (member: MemberModel) => member.role === ORG_OWNER_R
 </script>
 
 <template>
-  <section class="mt-2 min-w-75!">
+  <section class="mt-2 min-w-0 sm:min-w-75">
     <Transition
       mode="out-in"
       enter-active-class="transition duration-200 ease-out"
@@ -73,7 +74,7 @@ const isOrganizationOwner = (member: MemberModel) => member.role === ORG_OWNER_R
       <div v-else-if="members.length > 0" key="members" class="space-y-2">
         <div
           v-for="member in membersToRender" :key="member.user.id"
-          class="flex border border-border-default rounded-lg p-2 space-x-4"
+          class="flex flex-wrap items-center gap-3 border border-border-default rounded-lg p-2"
         >
           <user-avatar :user="member.user"/>
           <div class="flex flex-1 justify-end items-center">
@@ -111,7 +112,9 @@ const isOrganizationOwner = (member: MemberModel) => member.role === ORG_OWNER_R
           </div>
         </div>
         <!-- Keep the element height constant regardless of the number of members rendered -->
-        <div v-for="i in placeholdersToRender" :key="i + pageSize" class="h-[60.4px]!"></div>
+        <template v-if="reservePageHeight">
+          <div v-for="i in placeholdersToRender" :key="i + pageSize" class="h-[60.4px]!"></div>
+        </template>
       </div>
       <div v-else key="empty" class="flex justify-center items-center p-5">
         {{ t("scopes.common.nothing-here") }}

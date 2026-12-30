@@ -89,6 +89,52 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/organizations/[orgId]': RouteRecordInfo<
+      '/organizations/[orgId]',
+      '/organizations/:orgId',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | 'organization-events'
+      | 'organization-overview'
+      | 'organization-people'
+      | 'organization-settings'
+      | 'organization-threads'
+    >,
+    'organization-overview': RouteRecordInfo<
+      'organization-overview',
+      '/organizations/:orgId',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | never
+    >,
+    'organization-events': RouteRecordInfo<
+      'organization-events',
+      '/organizations/:orgId/events',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | never
+    >,
+    'organization-people': RouteRecordInfo<
+      'organization-people',
+      '/organizations/:orgId/people',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | never
+    >,
+    'organization-settings': RouteRecordInfo<
+      'organization-settings',
+      '/organizations/:orgId/settings',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | never
+    >,
+    'organization-threads': RouteRecordInfo<
+      'organization-threads',
+      '/organizations/:orgId/threads',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | never
+    >,
     '/profile/': RouteRecordInfo<
       '/profile/',
       '/profile',
@@ -101,6 +147,20 @@ declare module 'vue-router/auto-routes' {
       '/threads',
       Record<never, never>,
       Record<never, never>,
+      | never
+    >,
+    '/threads/[thrId]': RouteRecordInfo<
+      '/threads/[thrId]',
+      '/threads/:thrId',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
+      | 'thread-overview'
+    >,
+    'thread-overview': RouteRecordInfo<
+      'thread-overview',
+      '/threads/:thrId',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
       | never
     >,
   }
@@ -180,6 +240,59 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/organizations/[orgId].vue': {
+      routes:
+        | '/organizations/[orgId]'
+        | 'organization-events'
+        | 'organization-overview'
+        | 'organization-people'
+        | 'organization-settings'
+        | 'organization-threads'
+      views:
+        | 'default'
+      pathParamNames:
+        | 'orgId'
+    }
+    'src/pages/organizations/[orgId]/index.vue': {
+      routes:
+        | 'organization-overview'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/organizations/[orgId]/events.vue': {
+      routes:
+        | 'organization-events'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/organizations/[orgId]/people.vue': {
+      routes:
+        | 'organization-people'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/organizations/[orgId]/settings.vue': {
+      routes:
+        | 'organization-settings'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/organizations/[orgId]/threads.vue': {
+      routes:
+        | 'organization-threads'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/profile/index.vue': {
       routes:
         | '/profile/'
@@ -191,6 +304,23 @@ declare module 'vue-router/auto-routes' {
     'src/pages/threads/index.vue': {
       routes:
         | '/threads/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/threads/[thrId].vue': {
+      routes:
+        | '/threads/[thrId]'
+        | 'thread-overview'
+      views:
+        | 'default'
+      pathParamNames:
+        | 'thrId'
+    }
+    'src/pages/threads/[thrId]/index.vue': {
+      routes:
+        | 'thread-overview'
       views:
         | never
       pathParamNames:

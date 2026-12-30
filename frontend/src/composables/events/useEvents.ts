@@ -6,18 +6,24 @@ import {
   getEvents,
   getGetEventQueryOptions,
   getGetEventsQueryKey,
+  getGetOrganizationEventsQueryKey,
   getGetUserEventsQueryKey,
   getUserEvents,
   useGetEvent,
   useGetEventAssignees,
+  useGetOrganizationEvents,
 } from "@/api/generated/endpoints/events/events";
 import type { EventResponseWithRole } from "@/api/generated/models";
 import type { MemberPagination } from "@/composables/shared/useMemberPagination";
 import { usePagedList } from "@/composables/shared/usePagedList";
+import type { Pagination } from "@/composables/shared/useResponsivePagination";
 
 export const userAssignedEventsPrefix = getGetUserEventsQueryKey({ page: 0 }).slice(0, -1);
 export const threadEventsPrefix = (id: number) => getGetEventsQueryKey(id, { page: 0 }).slice(0, -1);
 export const eventListsPrefix = getGetEventsQueryKey(0, { page: 0 }).slice(0, -2);
+export const organizationEventsPrefix = (id: number) =>
+  getGetOrganizationEventsQueryKey(id, { page: 0, size: 5 }).slice(0, -1);
+export const organizationEventListsPrefix = organizationEventsPrefix(0).slice(0, -1);
 export const userAssignedEventsKey = [...userAssignedEventsPrefix, "infinite"] as const;
 export const threadEventsKey = (id: number) => [...threadEventsPrefix(id), "infinite"] as const;
 
@@ -42,6 +48,21 @@ export function useThreadEvents(threadId: MaybeRefOrGetter<number>) {
       map: toEvent,
     };
   });
+}
+
+export function useOrganizationEventsPage(
+  organizationId: MaybeRefOrGetter<number>,
+  pagination: MaybeRefOrGetter<Pagination>,
+) {
+  const query = useGetOrganizationEvents(organizationId, pagination, () => ({
+    query: { enabled: toValue(organizationId) > 0 },
+  }));
+
+  return {
+    ...query,
+    items: computed(() => query.data.value?.data.map(toEvent) ?? []),
+    totalPages: computed(() => query.data.value?.totalPages ?? 0),
+  };
 }
 
 export function useEvent(eventId: MaybeRefOrGetter<number>) {

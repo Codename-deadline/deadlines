@@ -13,6 +13,7 @@ const semanticVars = computed(() => ({
   "--app-color-status-info": themeVars.value.infoColor,
   "--app-color-status-success": themeVars.value.successColor,
   "--app-color-status-error": themeVars.value.errorColor,
+  "--app-button-color-hover": themeVars.value.buttonColor2Hover
 }));
 </script>
 

@@ -20,12 +20,12 @@ Object.values(Language).forEach((languageUpperCase: string) => {
 
 <template>
   <header class="
-    w-full border-b border-border-default bg-surface
+    w-full border-b border-border-default bg-surface layout-dynamic-padding
     landscape-mobile:w-fit landscape-mobile:h-screen landscape-mobile:border-r landscape-mobile:border-b-0
     landscape-mobile:fixed landscape-mobile:top-0 landscape-mobile:left-0
   ">
     <div class="
-      flex justify-between py-4 layout-dynamic-padding
+      flex justify-between py-4
       landscape-mobile:flex-col-reverse landscape-mobile:h-screen
     ">
       <router-link to="/">
@@ -48,5 +48,6 @@ Object.values(Language).forEach((languageUpperCase: string) => {
         </RouterLink>
       </div>
     </div>
+    <slot />
   </header>
 </template>

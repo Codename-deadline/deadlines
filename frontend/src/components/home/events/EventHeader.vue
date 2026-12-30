@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Bell, CircleAlert, CircleCheck, CircleDot, Paperclip } from '@lucide/vue';
+import { Paperclip } from '@lucide/vue';
 import { computed } from 'vue';
 import type { EventModel } from '@/api/adapters/event';
 import { computeEventState } from '@/utils/state';
 import RoleTag from '../common/RoleTag.vue';
 import ScopeHierarchy from '../common/ScopeHierarchy.vue';
+import EventStateIcon from './EventStateIcon.vue';
 import EventStateTag from './EventStateTag.vue';
 
 const props = withDefaults(
@@ -20,21 +21,13 @@ const props = withDefaults(
 );
 
 const state = computed(() => computeEventState(props.event))
-const stateIcons = { open: CircleDot, overdue: CircleAlert, completed: CircleCheck, upcoming: Bell, occurred: Bell };
-const stateColors = {
-  open: "text-status-success/75",
-  overdue: "text-status-error/80",
-  completed: "text-status-info/75",
-  upcoming: "text-status-info/75",
-  occurred: "text-status-info/75",
-};
 </script>
 
 <template>
   <div
     class="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-y-0"
   >
-    <component :is="stateIcons[state]" class="shrink-0" :class="stateColors[state]" :size="iconSize" />
+    <EventStateIcon :state="state" :size="iconSize" />
 
     <component
       :is="headerType"

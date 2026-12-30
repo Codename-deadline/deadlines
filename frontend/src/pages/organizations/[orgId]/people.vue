@@ -7,7 +7,6 @@ import { useRoute } from "vue-router";
 import { toOrganizationRole } from "@/api/adapters/organization";
 import type { MemberModel } from "@/api/adapters/user";
 import type { UserScopeResponseRole as AnyRole } from "@/api/generated/models";
-import SectionHeader from "@/components/home/common/SectionHeader.vue";
 import EntityPeople from "@/components/scopes/layout/pages/EntityPeople.vue";
 import { useOrganizationMutations } from "@/composables/organizations/useOrganizationMutations";
 import { useOrganizationMembers } from "@/composables/organizations/useOrganizations";
@@ -89,7 +88,6 @@ const handleRemoveMember = async (member: MemberModel) => {
 </script>
 
 <template>
-  <SectionHeader :title="t('navigation.buttons.people')" hide-description class="mb-4" />
   <EntityPeople
     v-model:page="page"
     scope-type="organization"

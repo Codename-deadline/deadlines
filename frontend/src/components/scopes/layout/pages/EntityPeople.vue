@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type FormInst, type FormRules, NForm, NFormItem } from "naive-ui";
+import { type FormInst, type FormRules, NForm, NFormItem, NModal } from "naive-ui";
 import { computed, provide, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { MemberModel } from "@/api/adapters/user";
@@ -8,6 +8,7 @@ import CardWithHeader from "@/components/common/CardWithHeader.vue";
 import MemberManager from "@/components/home/common/dialogs/members/MemberManager.vue";
 import UserInvitationInput from "@/components/home/common/forms/UserInvitationInput.vue";
 import QueryError from "@/components/home/common/QueryError.vue";
+import SectionHeader from "@/components/home/common/SectionHeader.vue";
 import { useRequestError } from "@/composables/shared/useRequestError";
 import { PAGE_SIZE_KEY, SCOPE_TYPE_KEY } from "@/constants/providerKeys";
 import { tFormError } from "@/locales/utils";
@@ -55,6 +56,7 @@ const defaultRoles: Record<ScopeType, AnyRole> = {
   event: "EVT_ASSIGNEE",
 };
 
+const showInvitationDialog = ref(false);
 const invitationFormRef = ref<FormInst | null>(null);
 const invitationFormModel = ref({ username: "", role: defaultRoles[props.scopeType] });
 const invitationFormRules: FormRules = {
@@ -81,7 +83,7 @@ const handleInvitationSubmission = async () => {
     if (!valid || !invitation) return;
 
     await invitation.submit(normalizeUsername(invitationFormModel.value.username.trim()), invitationFormModel.value.role);
-    invitationFormModel.value.username = "";
+    showInvitationDialog.value = false;
   } catch (error) {
     displayError(error);
   } finally {
@@ -92,10 +94,22 @@ const handleInvitationSubmission = async () => {
 
 <template>
   <div class="flex min-w-0 flex-col gap-4 pb-20 landscape-mobile:pb-6">
-    <CardWithHeader
+    <SectionHeader
+      :title="t('navigation.buttons.people')"
+      hide-description
+      :button-label="availableInvitation ? t('actions.create') : undefined"
+      @action="showInvitationDialog = true;"
+    />
+    <slot name="before-list" />
+    <n-modal
       v-if="availableInvitation"
+      v-model:show="showInvitationDialog"
+      preset="card"
       :title="t('scopes.common.form-sections.invitations')"
-      class="min-w-0"
+      :closable="!isSubmitting"
+      :mask-closable="!isSubmitting"
+      :close-on-esc="!isSubmitting"
+      class="w-11/12! max-w-xl rounded-xl!"
     >
       <n-form ref="invitationFormRef" :model="invitationFormModel" :rules="invitationFormRules">
         <n-form-item :label="t('scopes.common.form-labels.username')" path="username">
@@ -109,7 +123,7 @@ const handleInvitationSubmission = async () => {
           />
         </n-form-item>
       </n-form>
-    </CardWithHeader>
+    </n-modal>
     <QueryError :error="error" :loading="loading" @retry="emit('retry')" />
     <CardWithHeader :title="t('navigation.buttons.people')" v-if="!error || members.length" class="card min-w-0">
       <template #header-right>

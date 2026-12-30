@@ -6,8 +6,6 @@ import { useI18n } from 'vue-i18n';
 import EntityProperty from '@/components/common/EntityProperty.vue';
 import ViewAllCard from '@/components/common/ViewAllCard.vue';
 import QueryError from '@/components/home/common/QueryError.vue';
-import RoleTag from '@/components/home/common/RoleTag.vue';
-import UserAvatar from '@/components/home/common/UserAvatar.vue';
 import UserRoleCard from '@/components/scopes/layout/cards/UserRoleCard.vue';
 import EntityOverview from '@/components/scopes/layout/pages/EntityOverview.vue';
 import OrganizationMainCard from '@/components/scopes/organization/cards/OrganizationMainCard.vue';

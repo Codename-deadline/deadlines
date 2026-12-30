@@ -1,5 +1,4 @@
 <script setup lang="ts" generic="T">
-import { NBadge } from 'naive-ui';
 import type { RouteLocationRaw } from 'vue-router';
 import CardWithHeader from './CardWithHeader.vue';
 import ViewAllList from './ViewAllList.vue';
@@ -27,7 +26,12 @@ defineSlots<{
 <template>
   <card-with-header :title="itemName">
     <template #header-right>
-      <n-badge v-if="itemsTotal !== undefined" :value="itemsTotal" :show-zero="true" />
+      <span
+        v-if="itemsTotal !== undefined"
+        class="inline-flex items-center justify-center rounded-full bg-accent/12 px-2 py-0.5 text-xs font-medium tabular-nums text-accent-active"
+      >
+        {{ itemsTotal }}
+      </span>
     </template>
     <view-all-list
       :item-name="itemName"

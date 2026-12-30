@@ -19,6 +19,10 @@ const sectionRoutes = {
 const defaultSection = computed<MainSection>(() => {
   switch (route.name) {
     case sectionRoutes.threads:
+    case "thread-overview":
+    case "thread-events":
+    case "thread-people":
+    case "thread-settings":
       return "threads";
     case sectionRoutes.events:
     case "event-overview":

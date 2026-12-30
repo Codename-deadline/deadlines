@@ -29,11 +29,12 @@ const iconSize = computed(() => {
   <button
     type="button"
     @click="emit('click', section)"
-    class="rounded-lg ease-out duration-200 hover:cursor-pointer p-2 hover:bg-accent-hover hover:text-on-accent"
-    :class="{ 'bg-accent-active text-on-accent': isActive }"
+    class="rounded-lg ease-out duration-200 hover:cursor-pointer p-2 hover:bg-accent/10 hover:text-accent-active"
+    :class="{ 'bg-accent/15 text-accent-active': isActive }"
   >
     <div class="flex flex-col items-center space-y-0.5">
       <n-badge
+        color="var(--app-color-accent-active)"
         :value="section === 'invitations' ? pendingCount : 0"
       >
         <Icon :size="iconSize">
@@ -47,3 +48,10 @@ const iconSize = computed(() => {
     </div>
   </button>
 </template>
+
+<style scoped>
+:deep(.n-badge-sup) {
+  color: var(--app-color-on-accent);
+  box-shadow: 0 0 0 2px var(--app-color-surface);
+}
+</style>

@@ -2,23 +2,22 @@
 import type { EntityPageTab } from '../ScopePageLayout.vue';
 
 defineProps<{
-  tab: EntityPageTab
-}>();
-const emit = defineEmits<{
-  click: []
+  tab: EntityPageTab;
 }>();
 </script>
 
 <template>
-<RouterLink :to="tab.to" v-slot="{ isExactActive }" class="hover:bg-yellow-100 ease-out duration-200">
-  <!-- TODO: Color -->
-  <div
-    class="flex items-center gap-1.5 p-3 leading-none border-b-2 border-b-amber-300"
-    :class="{ 'text-muted border-b-0!': !isExactActive }"
+  <RouterLink
+    :to="tab.to"
+    v-slot="{ isExactActive }"
+    class="rounded-t-lg transition-colors duration-200 hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent"
   >
-    <component :is="tab.icon" :size="16" />
-    {{ tab.label }}
-  </div>
-</RouterLink>
-
+    <div
+      class="flex items-center gap-1.5 border-b-2 p-3 leading-none"
+      :class="isExactActive ? 'border-accent text-accent-active font-medium' : 'border-transparent text-muted'"
+    >
+      <component :is="tab.icon" :size="16" />
+      {{ tab.label }}
+    </div>
+  </RouterLink>
 </template>

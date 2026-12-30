@@ -40,7 +40,7 @@ const props = defineProps<{
         >
           {{ t(buttonSelector) }}
         </n-button>
-        <small class="mt-5 text-gray-500">
+        <small class="mt-5 text-muted">
           {{ t("auth.method") }}
           {{ t(`auth.methods.${authMethod.valueOf().toLowerCase()}`) }}
         </small>

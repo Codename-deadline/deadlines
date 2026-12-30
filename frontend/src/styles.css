@@ -6,6 +6,7 @@
   --color-surface: var(--app-color-surface);
   --color-border-default: var(--app-color-border);
   --color-muted: var(--app-color-muted);
+  --color-accent: var(--app-color-accent);
   --color-accent-hover: var(--app-color-accent-hover);
   --color-accent-active: var(--app-color-accent-active);
   --color-on-accent: var(--app-color-on-accent);

@@ -102,7 +102,7 @@ const readOnlyOptions = computed(() => [
           </n-upload-dragger>
         </n-upload>
       </n-form-item>
-      <div class="rounded-lg border border-gray-200 w-full p-4">
+      <div class="rounded-lg border border-border-default w-full p-4">
         <div class="w-full flex flex-col space-y-2">
           <property-value
             v-for="option in readOnlyOptions"

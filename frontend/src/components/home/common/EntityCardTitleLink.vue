@@ -23,7 +23,7 @@ switch (props.scopeType) {
   break;
   case "event":
     routerLinkParams = {
-      name: "/events/[evtId]", params: { evtId: props.entityId }
+      name: "event-overview", params: { evtId: props.entityId }
     }
     break;
 }

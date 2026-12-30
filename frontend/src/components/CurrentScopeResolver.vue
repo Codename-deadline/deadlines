@@ -106,7 +106,9 @@ watch(
         })
         break;
       }
-      case "/events/[evtId]": {
+      case "event-overview":
+      case "event-people":
+      case "event-settings": {
         resolved = await resolveScopeByRoute(route.params.evtId, resolveEvent, generation, (scope) => {
           return scope as ScopeHierarchy
         })

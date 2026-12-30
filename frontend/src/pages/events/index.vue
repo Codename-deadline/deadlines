@@ -5,7 +5,6 @@ import { useRoute, useRouter } from "vue-router";
 import type { EventModel } from "@/api/adapters/event";
 import PageLayout from "@/components/home/common/PageLayout.vue";
 import CreateEventDialog from "@/components/home/events/CreateEventDialog.vue";
-import EditEventDialog from "@/components/home/events/EditEventDialog.vue";
 import EventCard from "@/components/home/events/EventCard.vue";
 import { useThreadEvents, useUserAssignedEvents } from "@/composables/events/useEvents";
 import { useCurrentScopeStore } from "@/stores/CurrentScopeStore";
@@ -26,7 +25,7 @@ const showCreateEventButton = computed(() =>
 );
 
 const onCardClick = (event: EventModel) => {
-  router.push({ name: "/events/[evtId]", params: { evtId: event.id } });
+  router.push({ name: "event-overview", params: { evtId: event.id } });
 };
 </script>
 
@@ -34,7 +33,6 @@ const onCardClick = (event: EventModel) => {
   <page-layout
     @card-clicked="onCardClick"
     :entity-card-component="EventCard"
-    :edit-dialog-component="EditEventDialog"
     :create-dialog-component="CreateEventDialog"
     :items="events.items.value" :loading="events.isLoading.value" :error="events.error.value"
     :has-more="events.hasNextPage.value" :load-more="events.loadMore" :retry="events.retry"

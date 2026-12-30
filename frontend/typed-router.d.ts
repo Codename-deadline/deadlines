@@ -80,6 +80,29 @@ declare module 'vue-router/auto-routes' {
       '/events/:evtId',
       { evtId: ParamValue<true> },
       { evtId: ParamValue<false> },
+      | 'event-overview'
+      | 'event-people'
+      | 'event-settings'
+    >,
+    'event-overview': RouteRecordInfo<
+      'event-overview',
+      '/events/:evtId',
+      { evtId: ParamValue<true> },
+      { evtId: ParamValue<false> },
+      | never
+    >,
+    'event-people': RouteRecordInfo<
+      'event-people',
+      '/events/:evtId/people',
+      { evtId: ParamValue<true> },
+      { evtId: ParamValue<false> },
+      | never
+    >,
+    'event-settings': RouteRecordInfo<
+      'event-settings',
+      '/events/:evtId/settings',
+      { evtId: ParamValue<true> },
+      { evtId: ParamValue<false> },
       | never
     >,
     '/invitations/': RouteRecordInfo<
@@ -251,10 +274,37 @@ declare module 'vue-router/auto-routes' {
     'src/pages/events/[evtId].vue': {
       routes:
         | '/events/[evtId]'
+        | 'event-overview'
+        | 'event-people'
+        | 'event-settings'
+      views:
+        | 'default'
+      pathParamNames:
+        | 'evtId'
+    }
+    'src/pages/events/[evtId]/index.vue': {
+      routes:
+        | 'event-overview'
       views:
         | never
       pathParamNames:
-        | 'evtId'
+        | never
+    }
+    'src/pages/events/[evtId]/people.vue': {
+      routes:
+        | 'event-people'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/events/[evtId]/settings.vue': {
+      routes:
+        | 'event-settings'
+      views:
+        | never
+      pathParamNames:
+        | never
     }
     'src/pages/invitations/index.vue': {
       routes:

@@ -21,7 +21,9 @@ const defaultSection = computed<MainSection>(() => {
     case sectionRoutes.threads:
       return "threads";
     case sectionRoutes.events:
-    case "/events/[evtId]":
+    case "event-overview":
+    case "event-people":
+    case "event-settings":
       return "events";
     case sectionRoutes.invitations:
       return "invitations";

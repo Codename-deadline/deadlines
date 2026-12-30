@@ -51,7 +51,7 @@ const assignees = useThreadAssignees(thrId, { page: 0, size: PREVIEW_ITEMS });
     >
       <template #item="{ item }">
         <router-link
-          :to="{ name: '/events/[evtId]', params: { evtId: item.id } }"
+          :to="{ name: 'event-overview', params: { evtId: item.id } }"
           class="flex items-center justify-between gap-3 border rounded-xl p-3 border-border-default hover:bg-button-hover"
         >
           <span class="flex min-w-0 items-center gap-2">

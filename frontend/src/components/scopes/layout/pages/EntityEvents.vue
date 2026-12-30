@@ -38,7 +38,7 @@ const columns = computed<DataTableColumns<EventModel>>(() => [
     render: (event) => {
       const state = computeEventState(event);
       return h(RouterLink, {
-        to: { name: "/events/[evtId]", params: { evtId: event.id } },
+        to: { name: "event-overview", params: { evtId: event.id } },
         class: "flex min-w-0 items-start gap-3 hover:underline",
       }, {
         default: () => [

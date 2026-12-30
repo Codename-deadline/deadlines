@@ -5,10 +5,11 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import xyz.om3lette.deadlines_api.data.common.constraints.DatabaseConstraint
 import xyz.om3lette.deadlines_api.configs.properties.EventsProperties
+import xyz.om3lette.deadlines_api.data.common.constraints.DatabaseConstraint
 import xyz.om3lette.deadlines_api.data.common.response.PaginationResponse
 import xyz.om3lette.deadlines_api.data.permissions.dto.EventScope
+import xyz.om3lette.deadlines_api.data.permissions.dto.OrganizationScope
 import xyz.om3lette.deadlines_api.data.permissions.dto.ThreadScope
 import xyz.om3lette.deadlines_api.data.scopes.common.dto.UsernameRolePairList
 import xyz.om3lette.deadlines_api.data.scopes.event.dto.EventStatsDTO
@@ -18,6 +19,7 @@ import xyz.om3lette.deadlines_api.data.scopes.event.repo.EventRepository
 import xyz.om3lette.deadlines_api.data.scopes.event.response.EventCreatedResponse
 import xyz.om3lette.deadlines_api.data.scopes.event.response.EventResponseParams
 import xyz.om3lette.deadlines_api.data.scopes.event.response.EventResponseWithRole
+import xyz.om3lette.deadlines_api.data.scopes.organization.repo.OrganizationRepository
 import xyz.om3lette.deadlines_api.data.scopes.thread.repo.ThreadRepository
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeRole
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeType
@@ -42,6 +44,7 @@ import java.time.temporal.ChronoUnit
 class EventService(
     private val eventsProperties: EventsProperties,
     private val userScopeRepository: UserScopeRepository,
+    private val organizationRepository: OrganizationRepository,
     private val threadRepository: ThreadRepository,
     private val eventRepository: EventRepository,
     private val eventReminderPlannerService: EventReminderPlannerService,
@@ -120,11 +123,11 @@ class EventService(
         return EventCreatedResponse(
             eventId = event.id,
             assignees = eventAssigneeScopes.size,
-            globalRole = permissionService.getMaxRole(listOf(
+            globalRole = requireNotNull(permissionService.getMaxRole(listOf(
                 PermissionContext.PermissionKey(ScopeType.EVENT, event.id),
                 PermissionContext.PermissionKey(ScopeType.THREAD, thread.id),
                 PermissionContext.PermissionKey(ScopeType.ORGANIZATION, thread.organization.id)
-            ))
+            )))
         )
     }
 
@@ -238,7 +241,7 @@ class EventService(
                         PermissionContext.PermissionKey(ScopeType.THREAD, event.thread.id),
                         PermissionContext.PermissionKey(ScopeType.ORGANIZATION, event.thread.organization.id)
                     )
-                ).takeIf {
+                )?.takeIf {
                     // The goal is to not return a "read only" role
                     maxRole -> maxRole.isHigherThan(ScopeRole.EVT_ASSIGNEE)
                 }
@@ -275,7 +278,30 @@ class EventService(
         )
 
         val threadEvents = eventRepository.findAllByThread(
-            thread, PageRequest.of(pageNumber, pageSize)
+            thread, PageRequest.of(pageNumber, pageSize, Sort.by("id"))
+        )
+        val stats = prepareEventResponseData(threadEvents.toList(), issuer)
+        return PaginationResponse.fromPage(
+            threadEvents.map {
+                mapEventToFullResponse(issuer, it, stats)
+            }
+        )
+    }
+
+    fun getEventsByOrganization(
+        issuer: User?,
+        organizationId: Long,
+        pageNumber: Int,
+        pageSize: Int,
+    ): PaginationResponse<EventResponseWithRole> {
+        val organization = organizationRepository.findByIdOr404(organizationId, ErrorCode.ORG_NOT_FOUND)
+
+        requirePermission(
+            permissionService.hasAccess(issuer, OrganizationScope(organizationId, organization))
+        )
+
+        val threadEvents = eventRepository.findAllByOrganizationId(
+            organizationId, PageRequest.of(pageNumber, pageSize)
         )
         val stats = prepareEventResponseData(threadEvents.toList(), issuer)
         return PaginationResponse.fromPage(

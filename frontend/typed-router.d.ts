@@ -80,6 +80,29 @@ declare module 'vue-router/auto-routes' {
       '/events/:evtId',
       { evtId: ParamValue<true> },
       { evtId: ParamValue<false> },
+      | 'event-overview'
+      | 'event-people'
+      | 'event-settings'
+    >,
+    'event-overview': RouteRecordInfo<
+      'event-overview',
+      '/events/:evtId',
+      { evtId: ParamValue<true> },
+      { evtId: ParamValue<false> },
+      | never
+    >,
+    'event-people': RouteRecordInfo<
+      'event-people',
+      '/events/:evtId/people',
+      { evtId: ParamValue<true> },
+      { evtId: ParamValue<false> },
+      | never
+    >,
+    'event-settings': RouteRecordInfo<
+      'event-settings',
+      '/events/:evtId/settings',
+      { evtId: ParamValue<true> },
+      { evtId: ParamValue<false> },
       | never
     >,
     '/invitations/': RouteRecordInfo<
@@ -87,6 +110,52 @@ declare module 'vue-router/auto-routes' {
       '/invitations',
       Record<never, never>,
       Record<never, never>,
+      | never
+    >,
+    '/organizations/[orgId]': RouteRecordInfo<
+      '/organizations/[orgId]',
+      '/organizations/:orgId',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | 'organization-events'
+      | 'organization-overview'
+      | 'organization-people'
+      | 'organization-settings'
+      | 'organization-threads'
+    >,
+    'organization-overview': RouteRecordInfo<
+      'organization-overview',
+      '/organizations/:orgId',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | never
+    >,
+    'organization-events': RouteRecordInfo<
+      'organization-events',
+      '/organizations/:orgId/events',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | never
+    >,
+    'organization-people': RouteRecordInfo<
+      'organization-people',
+      '/organizations/:orgId/people',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | never
+    >,
+    'organization-settings': RouteRecordInfo<
+      'organization-settings',
+      '/organizations/:orgId/settings',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
+      | never
+    >,
+    'organization-threads': RouteRecordInfo<
+      'organization-threads',
+      '/organizations/:orgId/threads',
+      { orgId: ParamValue<true> },
+      { orgId: ParamValue<false> },
       | never
     >,
     '/profile/': RouteRecordInfo<
@@ -101,6 +170,44 @@ declare module 'vue-router/auto-routes' {
       '/threads',
       Record<never, never>,
       Record<never, never>,
+      | never
+    >,
+    '/threads/[thrId]': RouteRecordInfo<
+      '/threads/[thrId]',
+      '/threads/:thrId',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
+      | 'thread-events'
+      | 'thread-overview'
+      | 'thread-people'
+      | 'thread-settings'
+    >,
+    'thread-overview': RouteRecordInfo<
+      'thread-overview',
+      '/threads/:thrId',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
+      | never
+    >,
+    'thread-events': RouteRecordInfo<
+      'thread-events',
+      '/threads/:thrId/events',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
+      | never
+    >,
+    'thread-people': RouteRecordInfo<
+      'thread-people',
+      '/threads/:thrId/people',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
+      | never
+    >,
+    'thread-settings': RouteRecordInfo<
+      'thread-settings',
+      '/threads/:thrId/settings',
+      { thrId: ParamValue<true> },
+      { thrId: ParamValue<false> },
       | never
     >,
   }
@@ -167,14 +274,94 @@ declare module 'vue-router/auto-routes' {
     'src/pages/events/[evtId].vue': {
       routes:
         | '/events/[evtId]'
+        | 'event-overview'
+        | 'event-people'
+        | 'event-settings'
+      views:
+        | 'default'
+      pathParamNames:
+        | 'evtId'
+    }
+    'src/pages/events/[evtId]/index.vue': {
+      routes:
+        | 'event-overview'
       views:
         | never
       pathParamNames:
-        | 'evtId'
+        | never
+    }
+    'src/pages/events/[evtId]/people.vue': {
+      routes:
+        | 'event-people'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/events/[evtId]/settings.vue': {
+      routes:
+        | 'event-settings'
+      views:
+        | never
+      pathParamNames:
+        | never
     }
     'src/pages/invitations/index.vue': {
       routes:
         | '/invitations/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/organizations/[orgId].vue': {
+      routes:
+        | '/organizations/[orgId]'
+        | 'organization-events'
+        | 'organization-overview'
+        | 'organization-people'
+        | 'organization-settings'
+        | 'organization-threads'
+      views:
+        | 'default'
+      pathParamNames:
+        | 'orgId'
+    }
+    'src/pages/organizations/[orgId]/index.vue': {
+      routes:
+        | 'organization-overview'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/organizations/[orgId]/events.vue': {
+      routes:
+        | 'organization-events'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/organizations/[orgId]/people.vue': {
+      routes:
+        | 'organization-people'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/organizations/[orgId]/settings.vue': {
+      routes:
+        | 'organization-settings'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/organizations/[orgId]/threads.vue': {
+      routes:
+        | 'organization-threads'
       views:
         | never
       pathParamNames:
@@ -191,6 +378,50 @@ declare module 'vue-router/auto-routes' {
     'src/pages/threads/index.vue': {
       routes:
         | '/threads/'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/threads/[thrId].vue': {
+      routes:
+        | '/threads/[thrId]'
+        | 'thread-events'
+        | 'thread-overview'
+        | 'thread-people'
+        | 'thread-settings'
+      views:
+        | 'default'
+      pathParamNames:
+        | 'thrId'
+    }
+    'src/pages/threads/[thrId]/index.vue': {
+      routes:
+        | 'thread-overview'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/threads/[thrId]/events.vue': {
+      routes:
+        | 'thread-events'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/threads/[thrId]/people.vue': {
+      routes:
+        | 'thread-people'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/threads/[thrId]/settings.vue': {
+      routes:
+        | 'thread-settings'
       views:
         | never
       pathParamNames:

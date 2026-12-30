@@ -3,6 +3,7 @@ import { CalendarAlt, Cog, UserFriends } from "@vicons/fa";
 import { NButton } from "naive-ui";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import type { EventModel } from "@/api/adapters/event";
 import { useLocalizationStore } from "@/stores/LocalizationStore";
 import { hasAnyEditPermission } from "@/utils/permissions";
@@ -12,13 +13,11 @@ import ShortLongTimeDisplay from "../common/ShortLongTimeDisplay.vue";
 import EventHeader from "./EventHeader.vue";
 
 const { t } = useI18n();
+const router = useRouter();
 const localizationStore = useLocalizationStore();
 
 const props = defineProps<{
   entity: EventModel;
-}>();
-const emit = defineEmits<{
-  edit: [id: number];
 }>();
 
 const state = computed(() => computeEventState(props.entity));
@@ -33,7 +32,8 @@ const state = computed(() => computeEventState(props.entity));
           <n-button
             role="button"
             v-if="hasAnyEditPermission({ ...entity.permissions })"
-            @click.stop="emit('edit', entity.id)"
+            :aria-label="t('scopes.common.form-sections.settings')"
+            @click.stop="router.push({ name: 'event-settings', params: { evtId: entity.id } })"
             text
           >
             <template #icon>

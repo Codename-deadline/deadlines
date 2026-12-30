@@ -12,7 +12,7 @@ const { t } = useI18n();
 
 <template>
   <p class="space-x-1 text-muted">
-    <span>{{ t("scopes.common.id") }}: {{ scopeId }}</span>
+    <span>{{ t("scopes.common.id") }} {{ scopeId }}</span>
     <span v-if="organizationTitle || threadTitle">&bull;</span>
     <span v-if="organizationTitle">{{ organizationTitle }}</span>
     <span v-if="organizationTitle && threadTitle">&bull;</span>

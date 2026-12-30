@@ -14,7 +14,7 @@ definePage({
     }
 
     return {
-      name: "/events/[evtId]",
+      name: "event-overview",
       params: { evtId: eventId },
       query,
       hash: to.hash,

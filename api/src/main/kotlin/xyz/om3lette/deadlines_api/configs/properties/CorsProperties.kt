@@ -8,7 +8,7 @@ import org.springframework.validation.annotation.Validated
 @ConfigurationProperties("cors")
 data class CorsProperties(
     @field:NotEmpty
-    val allowedOrigins: List<String> = listOf("http://localhost:5173"),
+    val allowedOrigins: List<String> = listOf("http://localhost:5173", "http://localhost:4173"),
 
     @field:NotEmpty
     val allowedMethods: List<String> = listOf("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"),

@@ -15,7 +15,6 @@ import xyz.om3lette.deadlines_api.data.scopes.thread.dto.ThreadStatsDTO
 import xyz.om3lette.deadlines_api.data.scopes.thread.model.Thread
 import xyz.om3lette.deadlines_api.data.scopes.thread.repo.ThreadRepository
 import xyz.om3lette.deadlines_api.data.scopes.thread.response.ThreadCreatedResponse
-import xyz.om3lette.deadlines_api.data.scopes.thread.response.ThreadResponse
 import xyz.om3lette.deadlines_api.data.scopes.thread.response.ThreadResponseWithRole
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeRole
 import xyz.om3lette.deadlines_api.data.scopes.userScope.enums.ScopeType
@@ -92,10 +91,10 @@ class ThreadService(
         return ThreadCreatedResponse(
             threadId = thread.id,
             assignees = threadAssigneeScopes.size,
-            globalRole = permissionService.getMaxRole(listOf(
+            globalRole = requireNotNull(permissionService.getMaxRole(listOf(
                 PermissionContext.PermissionKey(ScopeType.THREAD, thread.id),
                 PermissionContext.PermissionKey(ScopeType.ORGANIZATION, thread.organization.id)
-            ))
+            )))
         )
     }
 
@@ -162,18 +161,15 @@ class ThreadService(
         userScopeRepository.deleteByUserIdAndScopeId(permissionDTO.userId, null, threadId, null)
     }
 
-    fun getThread(issuer: User?, threadId: Long): ThreadResponse {
+    fun getThread(issuer: User?, threadId: Long): ThreadResponseWithRole {
         val thread: Thread = threadRepository.findByIdOr404(threadId, ErrorCode.THR_NOT_FOUND)
 
         requirePermission(
             permissionService.hasAccess(issuer, ThreadScope(thread))
         )
 
-        val stats = threadRepository.getThreadStats(listOf(thread.id))[0]
-        return thread.toResponse(
-            stats,
-            permissionService.buildThreadPermissions(issuer, thread)
-        )
+        val stats = prepareThreadResponseData(issuer, listOf(thread))
+        return mapThreadToFullResponse(issuer, thread, stats)
     }
 
     private fun prepareThreadResponseData(user: User?, threads: List<Thread>, prefetchRoles: Boolean = true): Map<Long, ThreadStatsDTO> {
@@ -207,7 +203,7 @@ class ThreadService(
                         PermissionContext.PermissionKey(ScopeType.THREAD, thread.id),
                         PermissionContext.PermissionKey(ScopeType.ORGANIZATION, thread.organization.id)
                     )
-                ).takeIf {
+                )?.takeIf {
                     // The goal is to not return a "read only" role
                     maxRole -> maxRole.isHigherThan(ScopeRole.THR_ASSIGNEE)
                 }
@@ -245,7 +241,7 @@ class ThreadService(
         )
 
         val threads = threadRepository.findAllByOrganization(
-            organization, PageRequest.of(pageNumber, pageSize)
+            organization, PageRequest.of(pageNumber, pageSize, Sort.by("id"))
         )
         val stats = prepareThreadResponseData(issuer, threads.toList())
 

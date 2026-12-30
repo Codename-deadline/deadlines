@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.Positive
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -32,8 +33,12 @@ class OrganizationThreadController(
     fun getThreads(
         @AuthenticationPrincipal user: User?,
         @PathVariable @Positive organizationId: Long,
-        @RequestParam("page") @Min(PaginationConstraints.PAGE_MIN) pageNumber: Int
-    ) = threadService.getThreadsByOrganization(user, organizationId, pageNumber, 10)
+        @RequestParam("page") @Min(PaginationConstraints.PAGE_MIN) pageNumber: Int,
+        @RequestParam("size", defaultValue = "10")
+        @Min(PaginationConstraints.PAGE_SIZE_MIN)
+        @Max(PaginationConstraints.PAGE_SIZE_MAX)
+        pageSize: Int
+    ) = threadService.getThreadsByOrganization(user, organizationId, pageNumber, pageSize)
 
     @PostMapping
     @Operation(summary = "Create a new thread")

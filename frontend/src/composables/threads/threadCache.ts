@@ -1,11 +1,8 @@
 import type { EntryKey, UseInfiniteQueryData, useQueryCache } from "@pinia/colada";
 import { getGetThreadAssigneesQueryKey, getGetThreadQueryKey } from "@/api/generated/endpoints/threads/threads";
-import type {
-  PaginationResponseThreadResponseWithRole,
-  ThreadResponse,
-  ThreadResponseWithRole,
-} from "@/api/generated/models";
+import type { PaginationResponseThreadResponseWithRole, ThreadResponseWithRole } from "@/api/generated/models";
 import { clearThreadEvents, refreshEventAccess } from "@/composables/events/eventCache";
+import { organizationEventsPrefix } from "@/composables/events/useEvents";
 import { clearQueryEntries, refreshQueryEntries, removeInfiniteQueryItems } from "@/composables/shared/queryCache";
 import { organizationThreadsPrefix, userAssignedThreadsPrefix } from "./useThreads";
 
@@ -15,7 +12,7 @@ const threadPrefix = getGetThreadQueryKey(0).slice(0, -1);
 /** Organization roles and visibility also determine inherited thread access. */
 export function refreshOrganizationThreads(cache: QueryCache, organizationId: number) {
   const details = cache.getEntries({ key: threadPrefix }).filter((entry) => {
-    const dto = entry.state.value.data as ThreadResponse | undefined;
+    const dto = entry.state.value.data as ThreadResponseWithRole | undefined;
     return !dto || dto.organizationId === organizationId;
   });
 
@@ -28,18 +25,19 @@ export function refreshOrganizationThreads(cache: QueryCache, organizationId: nu
 }
 
 export function clearOrganizationThreads(cache: QueryCache, organizationId: number) {
-  const keys: EntryKey[] = [organizationThreadsPrefix(organizationId)];
+  const keys: EntryKey[] = [organizationThreadsPrefix(organizationId), organizationEventsPrefix(organizationId)];
   const threadIds = new Set<number>();
 
   for (const prefix of [organizationThreadsPrefix(organizationId), userAssignedThreadsPrefix]) {
-    for (const entry of cache.getEntries({
-      key: prefix,
-      predicate: (entry) => entry.key[entry.key.length - 1] === "infinite",
-    })) {
-      const list = entry.state.value.data as
-        | UseInfiniteQueryData<PaginationResponseThreadResponseWithRole, number>
-        | undefined;
-      for (const page of list?.pages ?? []) {
+    for (const entry of cache.getEntries({ key: prefix })) {
+      const data = entry.state.value.data;
+      if (!data) continue;
+
+      const pages =
+        entry.key[entry.key.length - 1] === "infinite"
+          ? (data as UseInfiniteQueryData<PaginationResponseThreadResponseWithRole, number>).pages
+          : [data as PaginationResponseThreadResponseWithRole];
+      for (const page of pages) {
         for (const thread of page.data) {
           if (thread.organizationId === organizationId) threadIds.add(thread.id);
         }
@@ -47,7 +45,7 @@ export function clearOrganizationThreads(cache: QueryCache, organizationId: numb
     }
   }
   for (const entry of cache.getEntries({ key: threadPrefix })) {
-    const dto = entry.state.value.data as ThreadResponse | undefined;
+    const dto = entry.state.value.data as ThreadResponseWithRole | undefined;
     if (dto?.organizationId === organizationId) {
       threadIds.add(dto.id);
       keys.push(

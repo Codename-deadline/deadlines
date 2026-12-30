@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import { Cog, UserFriends } from "@vicons/fa";
-import { NButton } from "naive-ui";
+import { NButton, NProgress } from "naive-ui";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import type { ThreadWithRoleModel } from "@/api/adapters/thread";
 import type { ThreadStats } from "@/api/generated/models";
 import { hasAnyEditPermission } from "@/utils/permissions";
 import EntityCard from "../common/EntityCard.vue";
+import EntityCardTitleLink from "../common/EntityCardTitleLink.vue";
 import RoleTag from "../common/RoleTag.vue";
 import ScopeHierarchy from "../common/ScopeHierarchy.vue";
 
 const { t } = useI18n();
+const router = useRouter();
 
-const props = defineProps<{
+defineProps<{
   entity: ThreadWithRoleModel;
-}>();
-const emit = defineEmits<{
-  edit: [id: number];
 }>();
 
 const calculateCompletionPercentage = (stats: ThreadStats): number => {
@@ -29,14 +29,15 @@ const calculateCompletionPercentage = (stats: ThreadStats): number => {
     <template #header>
       <div class="flex min-w-0 w-full justify-between items-center">
         <div class="flex min-w-0 flex-1 items-center space-x-3">
-          <h3 class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">{{ entity.title }}</h3>
+          <entity-card-title-link :title="entity.title" :entity-id="entity.id" scope-type="thread" />
           <role-tag class="shrink-0" scope-type="thread" :scope-role="entity.role" />
         </div>
         <div class="flex shrink-0 space-x-3 ml-4">
           <n-button
             role="button"
             v-if="hasAnyEditPermission({ ...entity.permissions })"
-            @click.stop="emit('edit', entity.id)"
+            :aria-label="t('scopes.common.form-sections.settings')"
+            @click.stop="router.push({ name: 'thread-settings', params: { thrId: entity.id } })"
             text
           >
             <template #icon>
@@ -63,13 +64,12 @@ const calculateCompletionPercentage = (stats: ThreadStats): number => {
             {{ calculateCompletionPercentage(entity.stats) }} %
           </div>
         </div>
-        <!-- TODO: Use naive-ui colors -->
-        <div class="w-full bg-blue-200 h-2 rounded-xl my-2 overflow-hidden">
-          <div
-            :style="{ width: `${calculateCompletionPercentage(entity.stats)}%` }"
-            class="bg-blue-500 r-100 h-full transition-[width] ease-out duration-200"
-          ></div>
-        </div>
+        <n-progress
+          class="my-2"
+          type="line"
+          :percentage="calculateCompletionPercentage(entity.stats)"
+          :show-indicator="false"
+        />
       </div>
     </template>
     <template #footer>

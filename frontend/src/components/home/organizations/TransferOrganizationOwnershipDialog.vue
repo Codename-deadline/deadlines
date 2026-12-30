@@ -2,7 +2,7 @@
 import { type FormInst, type FormRules, NAlert, NButton, NCard, NForm, NFormItem, useMessage } from "naive-ui";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import type { OrganizationListModel } from "@/api/adapters/organization";
+import type { OrganizationModel } from "@/api/adapters/organization";
 import UsernameInput from "@/components/home/common/forms/UsernameInput.vue";
 import { useOrganizationMutations } from "@/composables/organizations/useOrganizationMutations";
 import { useRequestError } from "@/composables/shared/useRequestError";
@@ -10,7 +10,7 @@ import { useCurrentUser } from "@/composables/users/useCurrentUser";
 import { normalizeUsername } from "@/utils/validation";
 
 const props = defineProps<{
-  entity: OrganizationListModel;
+  entity: OrganizationModel;
 }>();
 const emit = defineEmits<{
   cancel: [];

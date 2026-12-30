@@ -5,6 +5,7 @@ import {
     dateRuRU,
     enUS,
     type GlobalThemeOverrides,
+    lightTheme,
     NConfigProvider,
     NGlobalStyle,
     NMessageProvider,
@@ -29,16 +30,24 @@ const tokenStore = useTokenStore();
 const localizationStore = useLocalizationStore();
 const { locale } = useI18n();
 
-const themeOverridesLight: GlobalThemeOverrides = {
-  common: {
-    bodyColor: "#F4F8FD",
-  },
-};
-const darkThemeOverrides: GlobalThemeOverrides = {};
 const osTheme = useOsTheme();
 const isDark = computed(() => osTheme.value === "dark");
 const theme = computed(() => (isDark.value ? darkTheme : null));
-const themeOverrides = computed(() => (isDark.value ? darkThemeOverrides : themeOverridesLight));
+const themeOverrides = computed<GlobalThemeOverrides>(() => {
+  const colors = (isDark.value ? darkTheme : lightTheme).common;
+  return {
+    common: {
+      ...(isDark.value ? {} : { bodyColor: "#F4F8FD" }),
+      primaryColor: colors?.infoColor,
+      primaryColorHover: colors?.infoColorHover,
+      primaryColorPressed: colors?.infoColorPressed,
+      primaryColorSuppl: colors?.infoColorSuppl,
+    },
+    IconWrapper: {
+      color: colors?.infoColorPressed,
+    },
+  };
+});
 
 const currentLocale = computed(() => (localizationStore.language === Language.RUSSIAN ? ruRU : enUS));
 const currentDateLocale = computed(() => (localizationStore.language === Language.RUSSIAN ? dateRuRU : dateEnUS));

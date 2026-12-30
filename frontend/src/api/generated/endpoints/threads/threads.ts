@@ -20,7 +20,7 @@ import type {
   PaginationResponseUserScopeResponse,
   PatchThreadRequest,
   ThreadCreatedResponse,
-  ThreadResponse,
+  ThreadResponseWithRole,
 } from "../../models";
 
 import { apiRequest } from "../../../transport.ts";
@@ -301,8 +301,8 @@ export const getGetThreadUrl = (threadId: number) => {
 export const getThread = async (
   threadId: number,
   options?: Parameters<typeof apiRequest>[1],
-): Promise<ThreadResponse> => {
-  return apiRequest<ThreadResponse>(getGetThreadUrl(threadId), {
+): Promise<ThreadResponseWithRole> => {
+  return apiRequest<ThreadResponseWithRole>(getGetThreadUrl(threadId), {
     ...options,
     method: "GET",
   });

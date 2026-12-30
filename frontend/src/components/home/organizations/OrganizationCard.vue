@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { Cog, Globe, Lock, UserFriends, UserLock } from "@vicons/fa";
-import { NButton, NIconWrapper } from "naive-ui";
+import { Cog, UserFriends } from "@vicons/fa";
+import { NButton } from "naive-ui";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import type { OrganizationListModel } from "@/api/adapters/organization";
+import OrganizationIcon from "@/components/common/organization/OrganizationIcon.vue";
+import OrganizationVisibility from "@/components/common/organization/OrganizationVisibility.vue";
 import { hasAnyEditPermission } from "@/utils/permissions";
 import EntityCard from "../common/EntityCard.vue";
+import EntityCardTitleLink from "../common/EntityCardTitleLink.vue";
 import RoleTag from "../common/RoleTag.vue";
 import ScopeHierarchy from "../common/ScopeHierarchy.vue";
 
 const { t } = useI18n();
+const router = useRouter();
 
-const props = defineProps<{
+defineProps<{
   entity: OrganizationListModel;
-}>();
-const emit = defineEmits<{
-  edit: [id: number];
 }>();
 </script>
 
@@ -22,14 +24,15 @@ const emit = defineEmits<{
   <entity-card>
     <template #header>
       <div class="flex w-full justify-between">
-        <n-icon-wrapper color="" :size="48" :border-radius="16">
-          <Icon color="white" size="24">
-            <UserFriends/>
-          </Icon>
-        </n-icon-wrapper>
+        <OrganizationIcon />
         <div>
           <div class="flex space-x-3!">
-            <n-button role="button" v-if="hasAnyEditPermission({ ...entity.permissions })" @click.stop="emit('edit', entity.id)" text>
+            <n-button
+              v-if="hasAnyEditPermission({ ...entity.permissions })"
+              :aria-label="t('scopes.common.form-sections.settings')"
+              @click.stop="router.push({ name: 'organization-settings', params: { orgId: entity.id } })"
+              text
+            >
               <template #icon>
                 <icon>
                   <Cog/>
@@ -41,15 +44,8 @@ const emit = defineEmits<{
         </div>
       </div>
       <div class="mt-3">
-        <h3 class="overflow-x-auto whitespace-nowrap">{{ entity.title }}</h3>
-        <div class="flex items-center description">
-          <icon class="mr-2">
-            <Globe v-if="entity.type === 'PUBLIC'" />
-            <UserLock v-else-if="entity.type === 'PERSONAL'" />
-            <Lock v-else />
-          </icon>
-          {{ t(`scopes.organization.type.${entity.type.toLowerCase()}`) }}
-        </div>
+        <entity-card-title-link :title="entity.title" :entity-id="entity.id" scope-type="organization"/>
+        <OrganizationVisibility :visibility="entity.type" />
       </div>
     </template>
     <template #footer>

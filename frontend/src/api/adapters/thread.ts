@@ -1,12 +1,15 @@
-import type { CreateThreadRequest, ThreadResponse, ThreadResponseWithRole } from "../generated/models";
+import type { CreateThreadRequest, ThreadResponseWithRole } from "../generated/models";
 import { normalizeInvitations, toTimestamp } from "./common";
 
-export type ThreadModel<T extends ThreadResponse = ThreadResponse> = Omit<T, "createdAt" | "description"> & {
+export type ThreadModel<T extends ThreadResponseWithRole = ThreadResponseWithRole> = Omit<
+  T,
+  "createdAt" | "description"
+> & {
   createdAt: number;
   description: string | null;
 };
 
-export function toThread<T extends ThreadResponse>(dto: T): ThreadModel<T> {
+export function toThread<T extends ThreadResponseWithRole>(dto: T): ThreadModel<T> {
   const { createdAt, description, ...rest } = dto;
   return { ...rest, createdAt: toTimestamp(createdAt), description: description ?? null };
 }

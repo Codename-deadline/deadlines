@@ -13,6 +13,7 @@ import {
 } from "@/api/generated/endpoints/threads/threads";
 import type { ThreadResponseWithRole } from "@/api/generated/models";
 import { clearThreadEvents, refreshEventAccess } from "@/composables/events/eventCache";
+import { organizationEventsPrefix } from "@/composables/events/useEvents";
 import { organizationsListPrefix } from "@/composables/organizations/useOrganizations";
 import { clearQueryEntries, refreshQueryEntries, removeInfiniteQueryItems } from "@/composables/shared/queryCache";
 import { useCurrentScopeStore } from "@/stores/CurrentScopeStore";
@@ -101,6 +102,7 @@ export function useThreadMutations(organizationId: MaybeRefOrGetter<number>) {
           refreshLists(parent.organizationId),
           refreshParent(parent.organizationId),
           clearThreadEvents(cache, threadId),
+          refreshQueryEntries(cache, { key: organizationEventsPrefix(parent.organizationId) }),
         ]);
       },
     },

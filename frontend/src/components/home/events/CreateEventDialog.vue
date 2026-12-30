@@ -24,12 +24,13 @@ import { getPopoverTrigger } from "@/utils/flags";
 import { parsePositiveRouteId } from "@/utils/route";
 import EventDatePicker from "./EventDatePicker.vue";
 
+const props = defineProps<{ threadId?: number; organizationId?: number }>();
 const route = useRoute();
 const { t } = useI18n();
 const currentScopeStore = useCurrentScopeStore();
 const localizationStore = useLocalizationStore();
 
-const thrId = currentScopeStore.thread?.id ?? parsePositiveRouteId(route.query.thrId) ?? 0;
+const thrId = props.threadId ?? currentScopeStore.thread?.id ?? parsePositiveRouteId(route.query.thrId) ?? 0;
 if (!thrId) {
   emitter.emit("closeCreateEntityDialog");
 }
@@ -136,7 +137,7 @@ const entityName = computed(() => t(presentation.value.nameKey));
             v-model="invitationFormModel"
             :default-role="DEFAULT_EVENT_INVITATION_ROLE"
             :placeholder="t('scopes.event.no-assignees')"
-            :organization-id="currentScopeStore.organization?.id ?? 0"
+            :organization-id="props.organizationId ?? currentScopeStore.organization?.id ?? 0"
           />
         </n-form-item>
       </n-form>

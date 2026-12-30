@@ -43,8 +43,8 @@ const createdAtRelative = computed(() => getRelativeTimeString(props.invitation.
   <template #body>
     <div class="flex space-x-3">
       <span>
-        <n-icon-wrapper color="" :size="48" :border-radius="16">
-          <Icon color="white" size="24">
+        <n-icon-wrapper :size="48" :border-radius="16">
+          <Icon size="24">
             <UserFriends/>
           </Icon>
         </n-icon-wrapper>

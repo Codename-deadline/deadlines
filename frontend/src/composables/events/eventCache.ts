@@ -7,7 +7,12 @@ import {
 } from "@/api/generated/endpoints/events/events";
 import type { AttachmentResponse, EventResponseWithRole } from "@/api/generated/models";
 import { clearQueryEntries, refreshQueryEntries, removeInfiniteQueryItems } from "@/composables/shared/queryCache";
-import { eventListsPrefix, threadEventsPrefix, userAssignedEventsPrefix } from "./useEvents";
+import {
+  eventListsPrefix,
+  organizationEventListsPrefix,
+  threadEventsPrefix,
+  userAssignedEventsPrefix,
+} from "./useEvents";
 
 type QueryCache = ReturnType<typeof useQueryCache>;
 export const eventAssigneesPrefix = (id: number) =>
@@ -72,6 +77,7 @@ export function refreshEventAccess(cache: QueryCache) {
   const prefixes = [
     userAssignedEventsPrefix,
     eventListsPrefix,
+    organizationEventListsPrefix,
     detailsPrefix,
     eventAssigneesPrefix(0).slice(0, -1),
     getGetEventAttachmentsMetadataQueryKey(0).slice(0, -1),

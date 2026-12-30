@@ -14,11 +14,12 @@ import emitter from "@/plugins/emitter";
 import { useCurrentScopeStore } from "@/stores/CurrentScopeStore";
 import { parsePositiveRouteId } from "@/utils/route";
 
+const props = defineProps<{ organizationId?: number }>();
 const route = useRoute();
 const currentScopeStore = useCurrentScopeStore();
 const { t } = useI18n();
 
-const organizationId = parsePositiveRouteId(route.query.orgId) ?? currentScopeStore.organizationId ?? 0;
+const organizationId = props.organizationId ?? parsePositiveRouteId(route.query.orgId) ?? currentScopeStore.organizationId ?? 0;
 if (!organizationId) {
   emitter.emit("closeCreateEntityDialog");
 }

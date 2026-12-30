@@ -19,9 +19,15 @@ const sectionRoutes = {
 const defaultSection = computed<MainSection>(() => {
   switch (route.name) {
     case sectionRoutes.threads:
+    case "thread-overview":
+    case "thread-events":
+    case "thread-people":
+    case "thread-settings":
       return "threads";
     case sectionRoutes.events:
-    case "/events/[evtId]":
+    case "event-overview":
+    case "event-people":
+    case "event-settings":
       return "events";
     case sectionRoutes.invitations:
       return "invitations";
@@ -51,7 +57,7 @@ const redirectToSection = (section: MainSection) => {
 <template>
   <div class="
     w-screen fixed bottom-0 z-40
-    landscape-mobile:bottom-auto landscape-mobile:right-0 landscape-mobile:w-fit landscape-mobile:h-screen
+    landscape-mobile:bottom-auto landscape-mobile:right-0 landscape-mobile:w-fit landscape-mobile:h-dvh
   ">
     <nav-bar :default-section="defaultSection" @section-selected="redirectToSection"/>
   </div>

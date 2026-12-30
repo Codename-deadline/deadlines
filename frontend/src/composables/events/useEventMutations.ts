@@ -14,7 +14,7 @@ import { refreshQueryEntries } from "@/composables/shared/queryCache";
 import { threadPrefix, userAssignedThreadsPrefix } from "@/composables/threads/useThreads";
 import { useCurrentScopeStore } from "@/stores/CurrentScopeStore";
 import { clearEvent, eventAssigneesPrefix, refreshEventAttachmentAccess, removeEventRows } from "./eventCache";
-import { threadEventsPrefix, userAssignedEventsPrefix } from "./useEvents";
+import { organizationEventListsPrefix, threadEventsPrefix, userAssignedEventsPrefix } from "./useEvents";
 
 type ParentContext = { threadId: number };
 
@@ -26,6 +26,7 @@ export function useEventMutations(threadId: MaybeRefOrGetter<number>) {
   const refreshLists = (id: number) =>
     Promise.all([
       refreshQueryEntries(cache, { key: userAssignedEventsPrefix }),
+      refreshQueryEntries(cache, { key: organizationEventListsPrefix }),
       refreshQueryEntries(cache, { key: threadEventsPrefix(id) }),
     ]);
 

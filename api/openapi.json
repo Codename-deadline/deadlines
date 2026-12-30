@@ -1020,6 +1020,22 @@
           "permissions" : {
             "$ref" : "#/components/schemas/OrganizationPermissions"
           },
+          "role" : {
+            "enum" : [
+              "ORG_MEMBER",
+              "EVT_ASSIGNEE",
+              "THR_ASSIGNEE",
+              "THR_ADMIN",
+              "THR_OWNER",
+              "ORG_ADMIN",
+              "ORG_OWNER",
+              null
+            ],
+            "type" : [
+              "string",
+              "null"
+            ]
+          },
           "stats" : {
             "$ref" : "#/components/schemas/OrganizationStats"
           },
@@ -1040,6 +1056,7 @@
           "description",
           "id",
           "permissions",
+          "role",
           "stats",
           "title",
           "type"
@@ -1536,47 +1553,6 @@
           "delete",
           "manageAssignees",
           "update"
-        ],
-        "type" : "object"
-      },
-      "ThreadResponse" : {
-        "properties" : {
-          "createdAt" : {
-            "format" : "date-time",
-            "type" : "string"
-          },
-          "description" : {
-            "type" : [
-              "string",
-              "null"
-            ]
-          },
-          "id" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "organizationId" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "permissions" : {
-            "$ref" : "#/components/schemas/ThreadPermissions"
-          },
-          "stats" : {
-            "$ref" : "#/components/schemas/ThreadStats"
-          },
-          "title" : {
-            "type" : "string"
-          }
-        },
-        "required" : [
-          "createdAt",
-          "description",
-          "id",
-          "organizationId",
-          "permissions",
-          "stats",
-          "title"
         ],
         "type" : "object"
       },
@@ -3740,6 +3716,75 @@
         ]
       }
     },
+    "/api/organizations/{organizationId}/events" : {
+      "get" : {
+        "operationId" : "getOrganizationEvents",
+        "parameters" : [
+          {
+            "in" : "path",
+            "name" : "organizationId",
+            "required" : true,
+            "schema" : {
+              "exclusiveMinimum" : 0,
+              "format" : "int64",
+              "type" : "integer"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "page",
+            "required" : true,
+            "schema" : {
+              "format" : "int32",
+              "minimum" : 0,
+              "type" : "integer"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "size",
+            "required" : true,
+            "schema" : {
+              "format" : "int32",
+              "maximum" : 10,
+              "minimum" : 2,
+              "type" : "integer"
+            }
+          }
+        ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PaginationResponseEventResponseWithRole"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description" : "Request validation failed"
+          }
+        },
+        "security" : [
+          {
+            "bearerAuth" : [ ]
+          }
+        ],
+        "summary" : "Get all events in organization",
+        "tags" : [
+          "Events"
+        ]
+      }
+    },
     "/api/organizations/{organizationId}/invitations" : {
       "post" : {
         "operationId" : "sendInvitation",
@@ -3999,6 +4044,18 @@
             "schema" : {
               "format" : "int32",
               "minimum" : 0,
+              "type" : "integer"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "size",
+            "required" : false,
+            "schema" : {
+              "default" : 10,
+              "format" : "int32",
+              "maximum" : 10,
+              "minimum" : 2,
               "type" : "integer"
             }
           }
@@ -4435,7 +4492,7 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ThreadResponse"
+                  "$ref" : "#/components/schemas/ThreadResponseWithRole"
                 }
               }
             },
@@ -4701,6 +4758,18 @@
             "schema" : {
               "format" : "int32",
               "minimum" : 0,
+              "type" : "integer"
+            }
+          },
+          {
+            "in" : "query",
+            "name" : "size",
+            "required" : false,
+            "schema" : {
+              "default" : 10,
+              "format" : "int32",
+              "maximum" : 10,
+              "minimum" : 2,
               "type" : "integer"
             }
           }

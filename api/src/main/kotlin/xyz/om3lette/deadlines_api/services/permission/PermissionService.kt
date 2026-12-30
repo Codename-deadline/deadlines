@@ -359,5 +359,5 @@ class PermissionService(
 
     fun getMaxRole(keys: List<PermissionContext.PermissionKey>) = keys.mapNotNull {
         permissionContext.get(it.scopeId, it.scopeType)
-    }.maxBy { it.rank }
+    }.maxByOrNull { it.rank }
 }

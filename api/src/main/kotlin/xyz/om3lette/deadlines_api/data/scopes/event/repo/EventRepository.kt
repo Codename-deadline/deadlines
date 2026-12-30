@@ -11,31 +11,34 @@ import xyz.om3lette.deadlines_api.data.scopes.thread.model.Thread
 
 interface EventRepository : JpaRepository<Event, Long> {
 
-    @Query("SELECT d.id FROM Event d WHERE d.thread.organization.id = :orgId")
+    @Query("SELECT e.id FROM Event e WHERE e.thread.organization.id = :orgId")
     fun findAllIdsByOrganizationId(@Param("orgId") organizationId: Long): List<Long>
 
-    @Query("SELECT d.id FROM Event d WHERE d.thread.id = :threadId")
+    @Query("SELECT e.id FROM Event e WHERE e.thread.id = :threadId")
     fun findAllIdsByThreadId(@Param("threadId") threadId: Long): List<Long>
 
     fun findAllByThread(thread: Thread, pageable: Pageable): Page<Event>
 
+    @Query("SELECT e FROM Event e WHERE e.thread.organization.id = :orgId")
+    fun findAllByOrganizationId(orgId: Long, pageable: Pageable): Page<Event>
+
     @Query("""
         SELECT
-            d.id as eventId,
-            (SELECT COUNT(us) FROM UserScope us WHERE us.scopeId = d.id AND us.scopeType = 'EVT') as assignees,
-            (SELECT COUNT(at.id) FROM Attachment at WHERE at.event = d) as attachments
-        FROM Event d
-        WHERE d.id IN :ids
+            e.id as eventId,
+            (SELECT COUNT(us) FROM UserScope us WHERE us.scopeId = e.id AND us.scopeType = 'EVT') as assignees,
+            (SELECT COUNT(at.id) FROM Attachment at WHERE at.event = e) as attachments
+        FROM Event e
+        WHERE e.id IN :ids
     """)
     fun getEventStats(@Param("ids") eventIds: List<Long>): List<EventStatsDTO>
 
     @Query("""
-        SELECT d
-        FROM Event d
+        SELECT e
+        FROM Event e
         WHERE EXISTS (
             SELECT 1
             FROM UserScope us
-            WHERE us.scopeId = d.id
+            WHERE us.scopeId = e.id
               AND us.scopeType = 'EVT'
               AND us.user.id = :userId
         )

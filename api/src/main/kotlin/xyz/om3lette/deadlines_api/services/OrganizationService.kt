@@ -144,17 +144,14 @@ class OrganizationService(
 
     fun getOrganization(issuer: User?, organizationId: Long): OrganizationResponse {
         val organization = organizationRepository.findByIdOr404(organizationId, ErrorCode.ORG_NOT_FOUND)
-        requirePermission(
-            permissionService.hasAccess(issuer, OrganizationScope(
-                organizationId, organization
-            ))
-        )
+        val scope = OrganizationScope(organizationId, organization)
+        requirePermission(permissionService.hasAccess(issuer, scope))
 
         val stats = organizationRepository.getOrganizationsStats(listOf(organizationId))[0]
-        return organization.toResponse(
-            stats,
-            permissionService.buildOrganizationPermissions(issuer, organizationId)
-        )
+        val permissions = permissionService.buildOrganizationPermissions(issuer, organizationId)
+        val role = issuer?.let { permissionService.findRoleByPermissionScopeLazy(it, scope)() }
+        // TODO: Potentially remove OrganizationResponseWithRole?
+        return organization.toResponse(stats, permissions).copy(role = role)
     }
 
     fun patchOrganization(issuer: User, organizationId: Long, title: String?, description: String?) {

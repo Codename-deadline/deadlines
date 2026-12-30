@@ -5,6 +5,7 @@
  * OpenAPI spec version: v0
  */
 import type { OrganizationPermissions } from "./organizationPermissions.ts";
+import type { OrganizationResponseRole } from "./organizationResponseRole.ts";
 import type { OrganizationResponseType } from "./organizationResponseType.ts";
 import type { OrganizationStats } from "./organizationStats.ts";
 
@@ -14,6 +15,8 @@ export interface OrganizationResponse {
   description: string | null;
   id: number;
   permissions: OrganizationPermissions;
+  /** @nullable */
+  role: OrganizationResponseRole;
   stats: OrganizationStats;
   title: string;
   type: OrganizationResponseType;

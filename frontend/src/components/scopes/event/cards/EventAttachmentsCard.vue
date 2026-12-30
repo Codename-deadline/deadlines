@@ -25,7 +25,7 @@ const { t } = useI18n();
   <n-card class="card">
     <header class="flex justify-between">
       <h2 class="text-xl">{{ t("scopes.event.attachments") }}</h2>
-      <n-tag class="rounded-lg!" size="small">{{ attachments.length }} {{ t("scopes.event.files") }}</n-tag>
+      <n-tag class="rounded-lg!" size="small" type="info" :bordered="false">{{ attachments.length }} {{ t("scopes.event.files") }}</n-tag>
     </header>
     <div class="flex justify-center my-3">
       <n-button
@@ -50,7 +50,7 @@ const { t } = useI18n();
           v-for="attachment in attachments"
           :key="attachment.id"
           type="button"
-          class="flex w-full items-center justify-between rounded-lg border border-gray-200 p-3 text-left hover:cursor-pointer hover:bg-blue-100/50"
+          class="flex w-full items-center justify-between rounded-lg border border-border-default p-3 text-left hover:cursor-pointer hover:bg-accent/10"
           @click="emit('edit', attachment)"
         >
           <div class="flex min-w-0 items-center">

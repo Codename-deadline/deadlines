@@ -1,3 +1,6 @@
+
+import com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
+
 plugins {
 	kotlin("jvm") version "2.5.0"
 	kotlin("plugin.spring") version "2.5.0"
@@ -73,7 +76,7 @@ dependencies {
         exclude(module = "lz4-java")
     }
     // Original package is archived. Community maintained fork.
-    implementation("at.yawk.lz4:lz4-java:1.17.0")
+    implementation("at.yawk.lz4:lz4-java:1.17.1")
 
     implementation("io.hypersistence:hypersistence-utils-hibernate-73:3.16.2")
     implementation("tools.jackson.module:jackson-module-kotlin")
@@ -106,6 +109,10 @@ dependencies {
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
 	compileOnly("jakarta.servlet:jakarta.servlet-api:6.1.0")
+}
+
+tasks.named<DependencyUpdatesTask>("dependencyUpdates") {
+    rejectPreReleases = true
 }
 
 dependencyLocking {

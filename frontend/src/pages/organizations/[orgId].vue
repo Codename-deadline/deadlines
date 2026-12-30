@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { BookOpenIcon, CalendarClock, ListIcon, SettingsIcon, Users } from '@lucide/vue';
-import { computed, provide } from 'vue';
+import { computed, provide, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import ScopePageLayout, { type EntityPageTab } from '@/components/scopes/layout/ScopePageLayout.vue';
 import { useOrganization } from '@/composables/organizations/useOrganizations';
 import { ORGANIZATION_KEY } from '@/constants/providerKeys';
 import { parsePositiveRouteId } from '@/utils/route';
 
 const route = useRoute("/organizations/[orgId]")
+const router = useRouter();
 
-const orgId = computed(() => parsePositiveRouteId(route.params.orgId)!);
-if (orgId.value === null) {
-  // TODO: Handle error
-  throw {"dsadsadas": "Dsa"};
-}
+const orgId = computed(() => parsePositiveRouteId(route.params.orgId) ?? 0);
+watch(orgId, (id) => {
+  if (!id) router.replace({ name: "/" });
+}, { immediate: true });
 const { organization } = useOrganization(orgId);
 provide(ORGANIZATION_KEY, organization);
 

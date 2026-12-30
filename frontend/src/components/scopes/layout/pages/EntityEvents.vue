@@ -44,9 +44,9 @@ const columns = computed<DataTableColumns<EventModel>>(() => [
         default: () => [
           h(EventStateIcon, { state, size: 20, class: "mt-0.5" }),
           h("div", { class: "min-w-0" }, [
-            h("div", { class: "flex items-center gap-2" }, [
+            h("div", { class: "flex min-w-0 items-center gap-2" }, [
               h("span", {
-                class: ["break-words text-base font-medium", state === "completed" && "description line-through"],
+                class: ["min-w-0 wrap-anywhere text-base font-medium", state === "completed" && "description line-through"],
               }, event.title),
               event.stats.attachments > 0 ? h(Paperclip, { size: 16, class: "description shrink-0" }) : null,
             ]),

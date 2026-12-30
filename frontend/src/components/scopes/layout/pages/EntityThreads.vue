@@ -35,7 +35,7 @@ const columns = computed<DataTableColumns<ThreadWithRoleModel>>(() => [
       default: () => [
         h(ListTodo, { size: 20, class: "mt-0.5 shrink-0 text-muted" }),
         h("div", { class: "min-w-0" }, [
-          h("div", { class: "break-words text-base font-medium" }, thread.title),
+          h("div", { class: "wrap-anywhere text-base font-medium" }, thread.title),
           h(ScopeHierarchy, { scopeId: thread.id, class: "text-xs" }),
         ]),
       ],

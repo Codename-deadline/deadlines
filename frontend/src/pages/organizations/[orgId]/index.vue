@@ -46,15 +46,15 @@ const members = useOrganizationMembers(orgId, { page: 0, size: PREVIEW_ITEMS });
       <template #item="{ item }">
         <router-link
           :to="{ name: 'thread-overview', params: { thrId: item.id } }"
-          class="flex items-center justify-between border border-border-default rounded-xl p-3 hover:bg-button-hover"
+          class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border border-border-default rounded-xl p-3 hover:bg-button-hover"
         >
-          <span class="flex items-center gap-2">
-            <icon :size="16">
+          <span class="flex min-w-0 flex-1 basis-40 items-center gap-2">
+            <icon class="shrink-0" :size="16">
               <Tasks/>
             </icon>
-            <h3 class="text-base">{{ item.title }}</h3>
+            <h3 class="min-w-0 wrap-anywhere text-base">{{ item.title }}</h3>
           </span>
-          <EntityProperty :title="'deadlines'" :value="item.stats.events"/>
+          <EntityProperty class="shrink-0 whitespace-nowrap" :title="'deadlines'" :value="item.stats.events"/>
         </router-link>
       </template>
     </ViewAllCard>

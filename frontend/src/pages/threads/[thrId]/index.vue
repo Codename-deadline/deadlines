@@ -51,18 +51,21 @@ const assignees = useThreadAssignees(thrId, { page: 0, size: PREVIEW_ITEMS });
       <template #item="{ item }">
         <router-link
           :to="{ name: 'event-overview', params: { evtId: item.id } }"
-          class="flex items-center justify-between gap-3 border rounded-xl p-3 border-border-default hover:bg-button-hover"
+          class="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border rounded-xl p-3 border-border-default hover:bg-button-hover"
         >
-          <span class="flex min-w-0 items-center gap-2">
+          <span class="flex min-w-0 flex-1 basis-40 items-center gap-2">
             <EventStateIcon :state="computeEventState(item)" :size="20" />
-            <h3 class="break-words text-base" :class="{ 'description line-through': computeEventState(item) === 'completed' }">{{ item.title }}</h3>
+            <h3 class="min-w-0 wrap-anywhere text-base" :class="{ 'description line-through': computeEventState(item) === 'completed' }">{{ item.title }}</h3>
           </span>
-          <ShortLongTimeDisplay
-            class="shrink-0"
+          <div
+            class="shrink-0 whitespace-nowrap"
             :class="{ 'text-status-error/80 font-bold': computeEventState(item) === 'overdue' }"
-            :time="item.due"
-            :time-zone="localizationStore.timeZone"
-          />
+          >
+            <ShortLongTimeDisplay
+              :time="item.due"
+              :time-zone="localizationStore.timeZone"
+            />
+          </div>
         </router-link>
       </template>
     </ViewAllCard>

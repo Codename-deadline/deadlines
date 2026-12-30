@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type FormInst, type FormRules, NCard, NForm, NFormItem } from "naive-ui";
+import { type FormInst, type FormRules, NForm, NFormItem } from "naive-ui";
 import { computed, provide, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { MemberModel } from "@/api/adapters/user";
@@ -13,6 +13,7 @@ import { PAGE_SIZE_KEY, SCOPE_TYPE_KEY } from "@/constants/providerKeys";
 import { tFormError } from "@/locales/utils";
 import type { ScopeType } from "@/types/scope";
 import { normalizeUsername } from "@/utils/validation";
+import CustomBadge from "../CustomBadge.vue";
 
 type Invitation = {
   submit: (username: string, role: AnyRole) => Promise<unknown>;
@@ -23,6 +24,7 @@ type Invitation = {
 const props = defineProps<{
   scopeType: ScopeType;
   members: MemberModel[];
+  totalMembers: number | undefined;
   page: number;
   pageSize: number;
   totalPages: number;
@@ -109,7 +111,10 @@ const handleInvitationSubmission = async () => {
       </n-form>
     </CardWithHeader>
     <QueryError :error="error" :loading="loading" @retry="emit('retry')" />
-    <n-card v-if="!error || members.length" class="card min-w-0">
+    <CardWithHeader :title="t('navigation.buttons.people')" v-if="!error || members.length" class="card min-w-0">
+      <template #header-right>
+        <CustomBadge :value="totalMembers" :show-zero="true"/>
+      </template>
       <div class="overflow-x-auto">
         <MemberManager
           :members="members"
@@ -125,6 +130,6 @@ const handleInvitationSubmission = async () => {
           @remove-member="emit('removeMember', $event)"
         />
       </div>
-    </n-card>
+    </CardWithHeader>
   </div>
 </template>

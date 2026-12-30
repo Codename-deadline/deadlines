@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T">
 import type { RouteLocationRaw } from 'vue-router';
+import CustomBadge from '../scopes/layout/CustomBadge.vue';
 import CardWithHeader from './CardWithHeader.vue';
 import ViewAllList from './ViewAllList.vue';
 
@@ -26,12 +27,7 @@ defineSlots<{
 <template>
   <card-with-header :title="itemName">
     <template #header-right>
-      <span
-        v-if="itemsTotal !== undefined"
-        class="inline-flex items-center justify-center rounded-full bg-accent/12 px-2 py-0.5 text-xs font-medium tabular-nums text-accent-active"
-      >
-        {{ itemsTotal }}
-      </span>
+      <CustomBadge :value="itemsTotal" :show-zero="true"/>
     </template>
     <view-all-list
       :item-name="itemName"

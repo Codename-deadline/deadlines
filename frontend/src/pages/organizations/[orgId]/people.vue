@@ -92,6 +92,7 @@ const handleRemoveMember = async (member: MemberModel) => {
     v-model:page="page"
     scope-type="organization"
     :members="members.members.value"
+    :total-members="organization?.stats.members"
     :page-size="pageSize"
     :total-pages="members.totalPages.value"
     :loading="members.isLoading.value"

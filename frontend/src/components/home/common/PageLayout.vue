@@ -71,11 +71,9 @@ const closeCreate = () => { isCreatingEntity.value = false; };
 const closeEdit = () => { editingId.value = null; };
 const closeAllDialogs = () => { closeEdit(); closeCreate(); };
 
-emitter.on("openCreateEntityDialog", openCreate);
 emitter.on("closeCreateEntityDialog", closeCreate);
 emitter.on("closeEditEntityDialog", closeEdit);
 onUnmounted(() => {
-  emitter.off("openCreateEntityDialog", openCreate);
   emitter.off("closeCreateEntityDialog", closeCreate);
   emitter.off("closeEditEntityDialog", closeEdit);
 });
@@ -99,9 +97,10 @@ const showSkeleton = computed(() => props.loading && props.items.length === 0);
       landscape-mobile:w-8/10
     ">
       <section-header
-        :section="scopeType"
-        :show-create-button="showCreateButton"
-        button-action="create"
+        :title="t(`scopes.${scopeType}.header`)"
+        :description="t(`scopes.${scopeType}.description`)"
+        :button-label="showCreateButton ? t('actions.create') : undefined"
+        @action="openCreate"
       />
       <div class="
         mt-6 grid

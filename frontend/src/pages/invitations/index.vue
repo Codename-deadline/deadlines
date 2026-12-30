@@ -24,9 +24,8 @@ const activeTab = ref<"received" | "sent">("received");
       landscape-mobile:w-8/10
     ">
       <section-header
-        :section="'invitation'"
-        :show-create-button="false"
-        button-action="create"
+        :title="t('scopes.invitation.header')"
+        :description="t('scopes.invitation.description')"
       />
       <n-tabs v-model:value="activeTab" class="mt-3">
         <!-- https://github.com/tusen-ai/naive-ui/issues/8197 -->

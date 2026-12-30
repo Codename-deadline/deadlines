@@ -8,6 +8,7 @@ import { toEventRole } from "@/api/adapters/event";
 import type { MemberModel } from "@/api/adapters/user";
 import type { UserScopeResponseRole as AnyRole } from "@/api/generated/models";
 import QueryError from "@/components/home/common/QueryError.vue";
+import SectionHeader from "@/components/home/common/SectionHeader.vue";
 import EntityPeople from "@/components/scopes/layout/pages/EntityPeople.vue";
 import { useEventMutations } from "@/composables/events/useEventMutations";
 import { useEventAssignees } from "@/composables/events/useEvents";
@@ -83,6 +84,7 @@ const handleRemoveMember = async (member: MemberModel) => {
 </script>
 
 <template>
+  <SectionHeader :title="t('navigation.buttons.people')" hide-description class="mb-4" />
   <QueryError
     v-if="canManageMembers"
     :error="parentThread.error.value"

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // biome-ignore lint/style/useVueMultiWordComponentNames: Vue router naming convention.
 import { computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
+import SectionHeader from "@/components/home/common/SectionHeader.vue";
 import EntityEvents from "@/components/scopes/layout/pages/EntityEvents.vue";
 import { useOrganizationEventsPage } from "@/composables/events/useEvents";
 import { useResponsivePagination } from "@/composables/shared/useResponsivePagination";
@@ -19,9 +21,11 @@ const events = useOrganizationEventsPage(orgId, pagination);
 watch(events.data, (data) => {
   if (data) clampPage(data.totalPages);
 }, { immediate: true });
+const { t } = useI18n();
 </script>
 
 <template>
+  <SectionHeader :title="t('scopes.event.header')" hide-description class="mb-4" />
   <EntityEvents
     v-model:page="page"
     :events="events.items.value"

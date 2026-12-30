@@ -7,6 +7,7 @@ import { useRoute } from "vue-router";
 import { toThreadRole } from "@/api/adapters/thread";
 import type { MemberModel } from "@/api/adapters/user";
 import type { UserScopeResponseRole as AnyRole } from "@/api/generated/models";
+import SectionHeader from "@/components/home/common/SectionHeader.vue";
 import EntityPeople from "@/components/scopes/layout/pages/EntityPeople.vue";
 import { useRequestError } from "@/composables/shared/useRequestError";
 import { useResponsivePagination } from "@/composables/shared/useResponsivePagination";
@@ -79,6 +80,7 @@ const handleRemoveMember = async (member: MemberModel) => {
 </script>
 
 <template>
+  <SectionHeader :title="t('navigation.buttons.people')" hide-description class="mb-4" />
   <EntityPeople
     v-model:page="page"
     scope-type="thread"

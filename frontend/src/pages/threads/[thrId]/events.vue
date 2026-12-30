@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // biome-ignore lint/style/useVueMultiWordComponentNames: Vue router naming convention.
-import { NButton, NModal } from "naive-ui";
+import { NModal } from "naive-ui";
 import { computed, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
+import SectionHeader from "@/components/home/common/SectionHeader.vue";
 import CreateEventDialog from "@/components/home/events/CreateEventDialog.vue";
 import EntityEvents from "@/components/scopes/layout/pages/EntityEvents.vue";
 import { useThreadEventsPage } from "@/composables/events/useEvents";
@@ -35,11 +36,12 @@ watch(events.data, (data) => {
 
 <template>
   <div class="flex flex-col gap-4 pb-20 landscape-mobile:pb-6">
-    <div v-if="thread?.permissions.createEvents" class="flex justify-end">
-      <n-button type="info" @click="showCreateDialog = true">
-        {{ t("actions.create") }}
-      </n-button>
-    </div>
+    <SectionHeader
+      :title="t('scopes.event.header')"
+      hide-description
+      :button-label="thread?.permissions.createEvents ? t('actions.create') : undefined"
+      @action="showCreateDialog = true"
+    />
     <EntityEvents
       v-model:page="page"
       :events="events.items.value"

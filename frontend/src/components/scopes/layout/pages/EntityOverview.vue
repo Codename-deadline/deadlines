@@ -12,6 +12,8 @@ defineProps<{
   <div v-if="entity !== undefined" class="flex flex-col gap-6">
     <component :is="entityCard" :entity="entity" />
     <EntityDescriptionCard :description="entity.description"/>
-    <slot />
+    <div class="flex flex-col gap-6 lg:flex-row">
+      <slot />
+    </div>
   </div>
 </template>

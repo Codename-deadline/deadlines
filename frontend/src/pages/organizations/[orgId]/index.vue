@@ -8,6 +8,7 @@ import ViewAllCard from '@/components/common/ViewAllCard.vue';
 import QueryError from '@/components/home/common/QueryError.vue';
 import RoleTag from '@/components/home/common/RoleTag.vue';
 import UserAvatar from '@/components/home/common/UserAvatar.vue';
+import UserRoleCard from '@/components/scopes/layout/cards/UserRoleCard.vue';
 import EntityOverview from '@/components/scopes/layout/pages/EntityOverview.vue';
 import OrganizationMainCard from '@/components/scopes/organization/cards/OrganizationMainCard.vue';
 import { useOrganizationMembers } from '@/composables/organizations/useOrganizations';
@@ -47,7 +48,7 @@ const members = useOrganizationMembers(orgId, { page: 0, size: PREVIEW_ITEMS });
       <template #item="{ item }">
         <router-link
           :to="{ name: 'thread-overview', params: { thrId: item.id } }"
-          class="flex items-center justify-between border rounded-xl p-3 border-border-default hover:bg-button-hover"
+          class="flex items-center justify-between border border-border-default rounded-xl p-3 hover:bg-button-hover"
         >
           <span class="flex items-center gap-2">
             <icon :size="16">
@@ -72,10 +73,7 @@ const members = useOrganizationMembers(orgId, { page: 0, size: PREVIEW_ITEMS });
       :to="{ name: 'organization-people', params: { orgId } }"
     >
       <template #item="{ item }">
-        <div class="flex items-center justify-between gap-3 py-2">
-          <UserAvatar :user="item.user" />
-          <RoleTag scope-type="organization" :scope-role="item.role" />
-        </div>
+        <UserRoleCard :user="item.user" :role="item.role"/>
       </template>
     </ViewAllCard>
   </EntityOverview>

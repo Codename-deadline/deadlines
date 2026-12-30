@@ -8,6 +8,7 @@ import RoleTag from '@/components/home/common/RoleTag.vue';
 import ShortLongTimeDisplay from '@/components/home/common/ShortLongTimeDisplay.vue';
 import UserAvatar from '@/components/home/common/UserAvatar.vue';
 import EventStateIcon from '@/components/home/events/EventStateIcon.vue';
+import UserRoleCard from '@/components/scopes/layout/cards/UserRoleCard.vue';
 import EntityOverview from '@/components/scopes/layout/pages/EntityOverview.vue';
 import ThreadMainCard from '@/components/scopes/thread/cards/ThreadMainCard.vue';
 import { useThreadEventsPage } from '@/composables/events/useEvents';
@@ -80,10 +81,7 @@ const assignees = useThreadAssignees(thrId, { page: 0, size: PREVIEW_ITEMS });
       :to="{ name: 'thread-people', params: { thrId } }"
     >
       <template #item="{ item }">
-        <div class="flex items-center justify-between gap-3 py-2">
-          <UserAvatar :user="item.user" />
-          <RoleTag scope-type="thread" :scope-role="item.role" />
-        </div>
+        <UserRoleCard :user="item.user" :role="item.role"/>
       </template>
     </ViewAllCard>
   </EntityOverview>

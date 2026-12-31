@@ -12,6 +12,6 @@ class OutboxPublishingTask(
     private val outboxService: OutboxService
 ) {
     @Async
-    @Scheduled(fixedRate = 60 * 1000)
+    @Scheduled(fixedRateString = "\${tasks.outbox-publishing-interval}")
     fun run() = outboxService.pollOnce()
 }

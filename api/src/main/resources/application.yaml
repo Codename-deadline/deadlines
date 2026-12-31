@@ -81,6 +81,10 @@ outbox:
   batch-size: ${OUTBOX_BATCH_SIZE:200}
   max-retries: ${OUTBOX_MAX_RETRIES:5}
 
+tasks:
+  notification-publishing-interval: ${TASKS_NOTIFICATION_PUBLISHING_INTERVAL:1m}
+  outbox-publishing-interval: ${TASKS_OUTBOX_PUBLISHING_INTERVAL:1m}
+
 attachments:
   max-per-event: ${ATTACHMENTS_MAX_PER_EVENT:25}
 

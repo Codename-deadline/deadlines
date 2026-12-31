@@ -17,7 +17,7 @@ class NotificationPublishingTask(
     private val batchSize = outboxProperties.batchSize
 
     @Async
-    @Scheduled(fixedRate = 60 * 1000)
+    @Scheduled(fixedRateString = "\${tasks.notification-publishing-interval}")
     fun run() =
         notificationService.enqueueScheduledReminders(batchSize)
 }

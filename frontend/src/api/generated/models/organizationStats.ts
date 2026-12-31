@@ -6,6 +6,7 @@
  */
 
 export interface OrganizationStats {
+  events: number;
   members: number;
   threads: number;
 }

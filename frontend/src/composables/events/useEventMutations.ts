@@ -8,8 +8,12 @@ import {
   usePatchEvent,
   useRemoveEventAssignee,
 } from "@/api/generated/endpoints/events/events";
+import { getGetOrganizationMetadataQueryKey } from "@/api/generated/endpoints/organizations/organizations";
 import { useChangeEventRole } from "@/api/generated/endpoints/roles/roles";
 import { getGetThreadQueryKey } from "@/api/generated/endpoints/threads/threads";
+import type { ThreadResponseWithRole } from "@/api/generated/models";
+import { refreshOrganization } from "@/composables/organizations/organizationCache";
+import { organizationsListPrefix } from "@/composables/organizations/useOrganizations";
 import { refreshQueryEntries } from "@/composables/shared/queryCache";
 import { threadPrefix, userAssignedThreadsPrefix } from "@/composables/threads/useThreads";
 import { useCurrentScopeStore } from "@/stores/CurrentScopeStore";
@@ -37,6 +41,16 @@ export function useEventMutations(threadId: MaybeRefOrGetter<number>) {
       refreshQueryEntries(cache, { key: threadPrefix }),
     ]);
 
+  const refreshOrganizationStats = (id: number) => {
+    const thread = cache.getQueryData<ThreadResponseWithRole>(getGetThreadQueryKey(id));
+    if (thread) return refreshOrganization(cache, thread.organizationId);
+
+    return Promise.all([
+      refreshQueryEntries(cache, { key: organizationsListPrefix }),
+      refreshQueryEntries(cache, { key: getGetOrganizationMetadataQueryKey(0).slice(0, -1) }, "all"),
+    ]);
+  };
+
   const refreshEvent = (id: number, parent: number, assignees = false) =>
     Promise.all([
       refreshLists(parent),
@@ -48,7 +62,8 @@ export function useEventMutations(threadId: MaybeRefOrGetter<number>) {
 
   const create = useCreateEvent({
     mutation: {
-      onSuccess: (_, { threadId }) => Promise.all([refreshLists(threadId), refreshParent(threadId)]),
+      onSuccess: (_, { threadId }) =>
+        Promise.all([refreshLists(threadId), refreshParent(threadId), refreshOrganizationStats(threadId)]),
     },
   });
 
@@ -90,7 +105,11 @@ export function useEventMutations(threadId: MaybeRefOrGetter<number>) {
 
         if (scope.eventId === eventId) scope.exitScope("event");
 
-        return Promise.all([refreshLists(parent.threadId), refreshParent(parent.threadId)]);
+        return Promise.all([
+          refreshLists(parent.threadId),
+          refreshParent(parent.threadId),
+          refreshOrganizationStats(parent.threadId),
+        ]);
       },
     },
   });

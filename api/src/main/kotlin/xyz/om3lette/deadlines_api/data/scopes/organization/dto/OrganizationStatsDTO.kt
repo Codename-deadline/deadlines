@@ -5,9 +5,10 @@ import xyz.om3lette.deadlines_api.data.scopes.organization.response.Organization
 data class OrganizationStatsDTO(
     val organizationId: Long,
     val members: Long,
-    val threads: Long
+    val threads: Long,
+    val events: Long
 ) {
     fun toResponse(): OrganizationStats = OrganizationStats(
-        members, threads
+        members, threads, events
     )
 }

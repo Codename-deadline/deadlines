@@ -28,7 +28,7 @@ export function organization(fields: Partial<OrganizationResponse> = {}): Organi
     type: "PUBLIC",
     createdAt: instant,
     role: "ORG_ADMIN",
-    stats: { members: 3, threads: 2 },
+    stats: { members: 3, threads: 2, events: 3 },
     permissions: { createThreads: true, delete: false, invite: true, manageRoles: false, update: false },
     ...fields,
   };

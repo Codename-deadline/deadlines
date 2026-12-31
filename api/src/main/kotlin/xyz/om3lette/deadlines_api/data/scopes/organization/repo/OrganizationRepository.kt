@@ -29,7 +29,8 @@ interface OrganizationRepository : JpaRepository<Organization, Long> {
         SELECT
             o.id as organizationId,
             (SELECT COUNT(us) FROM UserScope us WHERE us.scopeId = o.id AND us.scopeType = 'ORG') as members,
-            (SELECT COUNT(t) FROM Thread t WHERE t.organization = o) as threads
+            (SELECT COUNT(t) FROM Thread t WHERE t.organization = o) as threads,
+            (SELECT COUNT(e) FROM Event e WHERE e.thread.organization = o) as events
         FROM Organization o
         WHERE o.id IN :ids
     """)

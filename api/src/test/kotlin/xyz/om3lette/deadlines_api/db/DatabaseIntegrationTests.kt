@@ -253,6 +253,29 @@ class DatabaseIntegrationTests {
         )
     }
 
+    @Test
+    @Transactional
+    fun `organization statistics count events across all its threads`() {
+        insertOrganization(jdbc, 2901)
+        insertOrganization(jdbc, 2902)
+        insertOrganization(jdbc, 2903)
+        insertThread(jdbc, 2911, 2901)
+        insertThread(jdbc, 2912, 2901)
+        insertThread(jdbc, 2913, 2902)
+        insertEvent(jdbc, 2921, 2911)
+        insertEvent(jdbc, 2922, 2911, isCompleted = true)
+        insertEvent(jdbc, 2923, 2912)
+        insertEvent(jdbc, 2924, 2913)
+
+        val stats = organizationRepository.getOrganizationsStats(listOf(2901, 2902, 2903))
+            .associateBy { it.organizationId }
+
+        assertEquals(2L, stats.getValue(2901).threads)
+        assertEquals(3L, stats.getValue(2901).events)
+        assertEquals(1L, stats.getValue(2902).events)
+        assertEquals(0L, stats.getValue(2903).events)
+    }
+
     @ParameterizedTest
     @EnumSource(ScopeType::class)
     @Transactional

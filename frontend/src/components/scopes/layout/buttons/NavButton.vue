@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CustomBadge from '../CustomBadge.vue';
 import type { EntityPageTab } from '../ScopePageLayout.vue';
 
 defineProps<{
@@ -13,7 +14,7 @@ defineProps<{
     :title="tab.label"
     v-slot="{ isExactActive }"
     class="
-    shrink-0 rounded-t-lg transition-colors duration-200 hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent
+    flex shrink-0 rounded-t-lg transition-colors duration-200 hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent
     landscape-mobile:rounded-t-none landscape-mobile:rounded-l-lg
     "
   >
@@ -23,6 +24,9 @@ defineProps<{
     >
       <component :is="tab.icon" :size="16" />
       <span class="hidden sm:block landscape-mobile:hidden">{{ tab.label }}</span>
+      <span v-if="tab.count != null" class="hidden sm:inline-flex landscape-mobile:hidden">
+        <CustomBadge :value="tab.count" />
+      </span>
     </div>
   </RouterLink>
 </template>

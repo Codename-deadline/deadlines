@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { BookOpenIcon, CalendarClock, SettingsIcon, Users } from '@lucide/vue';
 import { NSpin } from 'naive-ui';
 import { computed, provide, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import QueryError from '@/components/home/common/QueryError.vue';
-import ScopePageLayout, { type EntityPageTab } from '@/components/scopes/layout/ScopePageLayout.vue';
+import ScopePageLayout from '@/components/scopes/layout/ScopePageLayout.vue';
+import { useScopeTabsBuilder } from '@/composables/shared/useScopeTabsBuilder';
 import { useThread } from '@/composables/threads/useThreads';
 import { THREAD_KEY } from '@/constants/providerKeys';
+import { hasAnyEditPermission } from '@/utils/permissions';
 import { parsePositiveRouteId } from '@/utils/route';
 
 const route = useRoute("/threads/[thrId]");
@@ -20,43 +20,16 @@ watch(thrId, (id) => {
 const { thread, error, isLoading, refetch } = useThread(thrId);
 provide(THREAD_KEY, thread);
 
-const { t } = useI18n();
-const tabs = computed(() => [
-  {
-    label: t("navigation.buttons.overview"),
-    icon: BookOpenIcon,
-    to: {
-      name: "thread-overview",
-      params: { thrId: thrId.value },
-    },
-  },
-  {
-    label: t("navigation.buttons.events"),
-    icon: CalendarClock,
-    count: thread.value?.stats.events,
-    to: {
-      name: "thread-events",
-      params: { thrId: thrId.value },
-    },
-  },
-  {
-    label: t("navigation.buttons.people"),
-    icon: Users,
-    count: thread.value?.stats.assignees,
-    to: {
-      name: "thread-people",
-      params: { thrId: thrId.value },
-    },
-  },
-  {
-    label: t("scopes.common.form-sections.settings"),
-    icon: SettingsIcon,
-    to: {
-      name: "thread-settings",
-      params: { thrId: thrId.value },
-    },
-  },
-] satisfies EntityPageTab[]);
+const buildTabs = useScopeTabsBuilder();
+const tabs = computed(() => buildTabs({
+  scope: "thread",
+  id: thrId.value,
+  canEdit: hasAnyEditPermission({ ...thread.value?.permissions }),
+  peopleCount: thread.value?.stats.assignees,
+  extraTabs: [
+    { section: "events", count: thread.value?.stats.events },
+  ],
+}));
 </script>
 
 <template>

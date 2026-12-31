@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { BookOpenIcon, CalendarClock, ListIcon, SettingsIcon, Users } from '@lucide/vue';
 import { computed, provide, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import ScopePageLayout, { type EntityPageTab } from '@/components/scopes/layout/ScopePageLayout.vue';
+import ScopePageLayout from '@/components/scopes/layout/ScopePageLayout.vue';
 import { useOrganization } from '@/composables/organizations/useOrganizations';
+import { useScopeTabsBuilder } from '@/composables/shared/useScopeTabsBuilder';
 import { ORGANIZATION_KEY } from '@/constants/providerKeys';
+import { hasAnyEditPermission } from '@/utils/permissions';
 import { parsePositiveRouteId } from '@/utils/route';
 
 const route = useRoute("/organizations/[orgId]")
@@ -18,52 +18,17 @@ watch(orgId, (id) => {
 const { organization } = useOrganization(orgId);
 provide(ORGANIZATION_KEY, organization);
 
-const { t } = useI18n();
-const tabs = computed(() => [
-  {
-    label: t("navigation.buttons.overview"),
-    icon: BookOpenIcon,
-    to: {
-      name: "organization-overview",
-      params: { orgId: orgId.value },
-    },
-  },
-  {
-    label: t("navigation.buttons.threads"),
-    icon: ListIcon,
-    count: organization.value?.stats.threads,
-    to: {
-      name: "organization-threads",
-      params: { orgId: orgId.value },
-    },
-  },
-  {
-    label: t("navigation.buttons.events"),
-    icon: CalendarClock,
-    count: organization.value?.stats.threads,
-    to: {
-      name: "organization-events",
-      params: { orgId: orgId.value },
-    },
-  },
-  {
-    label: t("navigation.buttons.people"),
-    icon: Users,
-    count: organization.value?.stats.members,
-    to: {
-      name: "organization-people",
-      params: { orgId: orgId.value },
-    },
-  },
-  {
-    label: t("scopes.common.form-sections.settings"),
-    icon: SettingsIcon,
-    to: {
-      name: "organization-settings",
-      params: { orgId: orgId.value },
-    },
-  },
-] satisfies EntityPageTab[]);
+const buildTabs = useScopeTabsBuilder();
+const tabs = computed(() => buildTabs({
+  scope: "organization",
+  id: orgId.value,
+  canEdit: hasAnyEditPermission({ ...organization.value?.permissions }),
+  peopleCount: organization.value?.stats.members,
+  extraTabs: [
+    { section: "threads", count: organization.value?.stats.threads },
+    { section: "events", count: organization.value?.stats.events },
+  ],
+}));
 </script>
 
 <template>

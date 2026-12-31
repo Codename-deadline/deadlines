@@ -1123,6 +1123,10 @@
       },
       "OrganizationStats" : {
         "properties" : {
+          "events" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "members" : {
             "format" : "int64",
             "type" : "integer"
@@ -1133,6 +1137,7 @@
           }
         },
         "required" : [
+          "events",
           "members",
           "threads"
         ],

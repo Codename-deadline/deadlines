@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { BookOpenIcon, SettingsIcon, Users } from '@lucide/vue';
 import { NSpin } from 'naive-ui';
 import { computed, provide, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import QueryError from '@/components/home/common/QueryError.vue';
-import ScopePageLayout, { type EntityPageTab } from '@/components/scopes/layout/ScopePageLayout.vue';
+import ScopePageLayout from '@/components/scopes/layout/ScopePageLayout.vue';
 import { useEvent } from '@/composables/events/useEvents';
+import { useScopeTabsBuilder } from '@/composables/shared/useScopeTabsBuilder';
 import { EVENT_KEY } from '@/constants/providerKeys';
+import { hasAnyEditPermission } from '@/utils/permissions';
 import { parsePositiveRouteId } from '@/utils/route';
 
 const route = useRoute("/events/[evtId]");
@@ -20,34 +20,13 @@ watch(evtId, (id) => {
 const { event, error, isLoading, refetch } = useEvent(evtId);
 provide(EVENT_KEY, event);
 
-const { t } = useI18n();
-const tabs = computed(() => [
-  {
-    label: t("navigation.buttons.overview"),
-    icon: BookOpenIcon,
-    to: {
-      name: "event-overview",
-      params: { evtId: evtId.value },
-    },
-  },
-  {
-    label: t("navigation.buttons.people"),
-    icon: Users,
-    count: event.value?.stats.assignees,
-    to: {
-      name: "event-people",
-      params: { evtId: evtId.value },
-    },
-  },
-  {
-    label: t("scopes.common.form-sections.settings"),
-    icon: SettingsIcon,
-    to: {
-      name: "event-settings",
-      params: { evtId: evtId.value },
-    },
-  },
-] satisfies EntityPageTab[]);
+const buildTabs = useScopeTabsBuilder();
+const tabs = computed(() => buildTabs({
+  scope: "event",
+  id: evtId.value,
+  canEdit: hasAnyEditPermission({ ...event.value?.permissions }),
+  peopleCount: event.value?.stats.assignees,
+}));
 </script>
 
 <template>

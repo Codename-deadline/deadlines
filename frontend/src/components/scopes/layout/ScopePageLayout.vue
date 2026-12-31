@@ -42,6 +42,9 @@ useResizeObserver(tabList, () => {
         />
       </nav>
     </template>
-    <slot/>
+    <!-- Do not allow bottom buttons to abstract the main section data -->
+    <div class="mb-18 sm:mb-0">
+      <slot/>
+    </div>
   </centered-page-layout>
 </template>

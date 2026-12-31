@@ -10,7 +10,6 @@ import EventDatePicker from "@/components/home/events/EventDatePicker.vue";
 import { useEventMutations } from "@/composables/events/useEventMutations";
 import { useEntityEdit } from "@/composables/shared/useEntityEdit";
 import { useRequestError } from "@/composables/shared/useRequestError";
-import { MIN_EVENT_DURATION } from "@/constants/forms";
 import { EVENT_PRESENTATIONS } from "@/domain/events";
 import { tEntityActionConfirmation, tEntityToastAction, tFormError } from "@/locales/utils";
 import { useLocalizationStore } from "@/stores/LocalizationStore";
@@ -41,8 +40,8 @@ const { patchFormModel, patchFormRules, handlePatch } = useEntityEdit({
     due: [
       { required: true, type: "number", renderMessage: () => tFormError(t, "due-date"), trigger: ["input", "blur"] },
       {
-        validator: (_, value: number | null) => value === props.entity.due || (value !== null && value >= Temporal.Now.instant().add(MIN_EVENT_DURATION).epochMilliseconds),
-        renderMessage: () => t("scopes.event.date-picker.minimum", { minutes: MIN_EVENT_DURATION.minutes }),
+        validator: (_, value: number | null) => value === props.entity.due || (value !== null && value >= Temporal.Now.instant().epochMilliseconds),
+        renderMessage: () => t("scopes.event.date-picker.past"),
         trigger: ["change", "blur"],
       },
     ],

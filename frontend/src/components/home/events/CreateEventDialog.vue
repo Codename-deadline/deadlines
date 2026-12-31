@@ -13,7 +13,6 @@ import Step from "@/components/home/common/stepper/Step.vue";
 import { useEventMutations } from "@/composables/events/useEventMutations";
 import { useEntityCreate } from "@/composables/shared/useEntityCreate";
 import { DEFAULT_EVENT_INVITATION_ROLE } from "@/constants/defaults";
-import { MIN_EVENT_DURATION } from "@/constants/forms";
 import { HOUR_MS, MINUTE_MS } from "@/constants/time";
 import { EVENT_PRESENTATIONS, type EventKind } from "@/domain/events";
 import { tFormError } from "@/locales/utils";
@@ -46,11 +45,6 @@ const formRef = ref<FormInst | null>(null);
 const extraFormRules: FormRules = {
   due: [
     { required: true, type: "number", renderMessage: () => tFormError(t, "due-date"), trigger: ["input", "blur"] },
-    {
-      validator: (_, value: number | null) => value !== null && value >= Temporal.Now.instant().add(MIN_EVENT_DURATION).epochMilliseconds,
-      renderMessage: () => t("scopes.event.date-picker.minimum", { minutes: MIN_EVENT_DURATION.minutes }),
-      trigger: ["change", "blur"],
-    },
   ],
 };
 

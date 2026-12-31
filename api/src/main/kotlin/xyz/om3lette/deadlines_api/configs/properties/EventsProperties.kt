@@ -10,6 +10,6 @@ data class EventsProperties(
     @field:Min(0)
     val maxAssignees: Long = 10,
 
-    @field:Min(15)
-    val minExpiryMinutes: Long = 15
+    @field:Min(0)
+    val minExpiryMinutes: Long = 0
 )

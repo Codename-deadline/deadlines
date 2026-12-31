@@ -85,7 +85,7 @@ attachments:
   max-per-event: ${ATTACHMENTS_MAX_PER_EVENT:25}
 
 events:
-  min-expiry-minutes: ${EVENTS_MIN_EXPIRY_MINUTES:15}
+  min-expiry-minutes: ${EVENTS_MIN_EXPIRY_MINUTES:0}
   max-assignees: ${EVENTS_MAX_ASSIGNEES:10}
 
 storage:

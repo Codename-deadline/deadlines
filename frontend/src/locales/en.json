@@ -489,7 +489,7 @@
         "ambiguous": "This local time occurs twice. Choose which occurrence to use:",
         "earlier": "Earlier occurrence (UTC{offset})",
         "later": "Later occurrence (UTC{offset})",
-        "minimum": "The date must be at least {minutes} minutes in the future."
+        "past": "The date must not be in the past."
       },
       "role": {
         "assignee": "Assignee"
